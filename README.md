@@ -225,6 +225,11 @@ python -m pytest tests/test_iam_auditor.py -v
 - **Point-in-time** -- Provides a snapshot audit; continuous monitoring requires additional tooling
 - **No auto-remediation** -- Provides remediation guidance but does not automatically apply fixes
 
+## See Also
+
+- [entra-posture-audit](https://github.com/rumaiiis/entra-posture-audit) -- Microsoft Entra ID security posture assessment with CIS/ISO/NIST mapping
+- [sentinel-coverage-dashboard](https://github.com/rumaiiis/sentinel-coverage-dashboard) -- MITRE ATT&CK coverage mapping for Sentinel analytics rules
+
 ## License
 
 MIT License -- see [LICENSE](LICENSE) for details.
