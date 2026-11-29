@@ -1,0 +1,874 @@
+{
+  "metadata": {
+    "tool": "Cloud Audit Toolkit",
+    "version": "1.0.0",
+    "account_id": "123456789012",
+    "region": "us-east-1",
+    "mock_mode": true,
+    "generated_at": "2026-11-29T20:20:37.517985",
+    "total_findings": 37,
+    "total_checks": 23,
+    "checks_passed": 2
+  },
+  "summary": {
+    "by_severity": {
+      "CRITICAL": 4,
+      "HIGH": 12,
+      "MEDIUM": 12,
+      "LOW": 9,
+      "INFO": 0
+    },
+    "by_category": {
+      "IAM": 11,
+      "S3": 11,
+      "Security Group": 11,
+      "CloudTrail": 4
+    }
+  },
+  "findings": [
+    {
+      "finding_id": "IAM-001",
+      "title": "Root account has active access keys",
+      "description": "The root account has 1 active access key(s). Root access keys provide unrestricted access to all AWS resources and should be removed.",
+      "severity": "CRITICAL",
+      "category": "IAM",
+      "resource": "arn:aws:iam::123456789012:root",
+      "remediation": "Delete root account access keys immediately. Use IAM users with appropriate permissions instead. Navigate to Security Credentials in the AWS Console under the root account and deactivate/delete all access keys.",
+      "cis_controls": [
+        {
+          "control_id": "1.4",
+          "title": "Ensure no 'root' user account access key exists",
+          "section": "Identity and Access Management"
+        }
+      ],
+      "metadata": {
+        "key_count": "1",
+        "key_ids": "AKIA00000000ROOT0001"
+      },
+      "timestamp": "2026-11-29T20:20:37.510039"
+    },
+    {
+      "finding_id": "IAM-002",
+      "title": "Root account MFA is not enabled",
+      "description": "The root account does not have multi-factor authentication (MFA) enabled. The root account has unrestricted access to all AWS resources.",
+      "severity": "CRITICAL",
+      "category": "IAM",
+      "resource": "arn:aws:iam::123456789012:root",
+      "remediation": "Enable MFA for the root account using a hardware MFA device or virtual MFA application. Navigate to the IAM console -- Security Credentials -- Assign MFA device.",
+      "cis_controls": [
+        {
+          "control_id": "1.5",
+          "title": "Ensure MFA is enabled for the 'root' user account",
+          "section": "Identity and Access Management"
+        }
+      ],
+      "metadata": {},
+      "timestamp": "2026-11-29T20:20:37.510043"
+    },
+    {
+      "finding_id": "IAM-003",
+      "title": "Admin user 'admin-user' lacks MFA",
+      "description": "User 'admin-user' has administrator access but does not have MFA enabled. This allows full AWS access with only a password.",
+      "severity": "CRITICAL",
+      "category": "IAM",
+      "resource": "arn:aws:iam::123456789012:user/admin-user",
+      "remediation": "Enable MFA for user 'admin-user' immediately. Use the IAM console to assign a virtual or hardware MFA device.",
+      "cis_controls": [
+        {
+          "control_id": "1.5",
+          "title": "Ensure MFA is enabled for the 'root' user account",
+          "section": "Identity and Access Management"
+        },
+        {
+          "control_id": "1.10",
+          "title": "Ensure multi-factor authentication (MFA) is enabled for all IAM users that have a console password",
+          "section": "Identity and Access Management"
+        }
+      ],
+      "metadata": {
+        "username": "admin-user"
+      },
+      "timestamp": "2026-11-29T20:20:37.510051"
+    },
+    {
+      "finding_id": "IAM-004",
+      "title": "Policy 'AdminAccess-Wildcard' has wildcard permissions",
+      "description": "Policy 'AdminAccess-Wildcard' grants 'Allow' on all actions ('*') for all resources ('*'). This is equivalent to full administrator access.",
+      "severity": "HIGH",
+      "category": "IAM",
+      "resource": "arn:aws:iam::123456789012:policy/AdminAccess-Wildcard",
+      "remediation": "Review and restrict policy 'AdminAccess-Wildcard' to grant only the minimum permissions required. Replace wildcard actions with specific service actions.",
+      "cis_controls": [
+        {
+          "control_id": "1.16",
+          "title": "Ensure IAM policies are attached only to groups or roles",
+          "section": "Identity and Access Management"
+        }
+      ],
+      "metadata": {
+        "policy_name": "AdminAccess-Wildcard",
+        "attached_to_users": "admin-user"
+      },
+      "timestamp": "2026-11-29T20:20:37.510064"
+    },
+    {
+      "finding_id": "IAM-005",
+      "title": "Unused access key for 'old-service-account'",
+      "description": "Access key 'AKIA00000000SVC00001' for user 'old-service-account' has not been used in 120 days (threshold: 90 days).",
+      "severity": "MEDIUM",
+      "category": "IAM",
+      "resource": "arn:aws:iam::123456789012:user/old-service-account",
+      "remediation": "Deactivate or delete access key 'AKIA00000000SVC00001' for user 'old-service-account'. If the key is still needed, rotate it and update any applications.",
+      "cis_controls": [],
+      "metadata": {
+        "key_id": "AKIA00000000SVC00001",
+        "days_unused": "120",
+        "username": "old-service-account"
+      },
+      "timestamp": "2026-11-29T20:20:37.510077"
+    },
+    {
+      "finding_id": "IAM-006",
+      "title": "Policy 'AdminAccess-Wildcard' attached directly to users",
+      "description": "Policy 'AdminAccess-Wildcard' is attached directly to user(s): admin-user. IAM best practices recommend attaching policies to groups or roles instead.",
+      "severity": "LOW",
+      "category": "IAM",
+      "resource": "arn:aws:iam::123456789012:policy/AdminAccess-Wildcard",
+      "remediation": "Create an IAM group with policy 'AdminAccess-Wildcard' attached and add the users to the group. Remove the direct policy attachment from the users.",
+      "cis_controls": [
+        {
+          "control_id": "1.16",
+          "title": "Ensure IAM policies are attached only to groups or roles",
+          "section": "Identity and Access Management"
+        }
+      ],
+      "metadata": {
+        "policy_name": "AdminAccess-Wildcard",
+        "users": "admin-user"
+      },
+      "timestamp": "2026-11-29T20:20:37.510080"
+    },
+    {
+      "finding_id": "IAM-006",
+      "title": "Policy 'S3-Full-Access-Custom' attached directly to users",
+      "description": "Policy 'S3-Full-Access-Custom' is attached directly to user(s): developer-jane. IAM best practices recommend attaching policies to groups or roles instead.",
+      "severity": "LOW",
+      "category": "IAM",
+      "resource": "arn:aws:iam::123456789012:policy/S3-Full-Access-Custom",
+      "remediation": "Create an IAM group with policy 'S3-Full-Access-Custom' attached and add the users to the group. Remove the direct policy attachment from the users.",
+      "cis_controls": [
+        {
+          "control_id": "1.16",
+          "title": "Ensure IAM policies are attached only to groups or roles",
+          "section": "Identity and Access Management"
+        }
+      ],
+      "metadata": {
+        "policy_name": "S3-Full-Access-Custom",
+        "users": "developer-jane"
+      },
+      "timestamp": "2026-11-29T20:20:37.510082"
+    },
+    {
+      "finding_id": "IAM-006",
+      "title": "Policy 'S3ReadOnly' attached directly to users",
+      "description": "Policy 'S3ReadOnly' is attached directly to user(s): old-service-account. IAM best practices recommend attaching policies to groups or roles instead.",
+      "severity": "LOW",
+      "category": "IAM",
+      "resource": "arn:aws:iam::123456789012:policy/S3ReadOnly",
+      "remediation": "Create an IAM group with policy 'S3ReadOnly' attached and add the users to the group. Remove the direct policy attachment from the users.",
+      "cis_controls": [
+        {
+          "control_id": "1.16",
+          "title": "Ensure IAM policies are attached only to groups or roles",
+          "section": "Identity and Access Management"
+        }
+      ],
+      "metadata": {
+        "policy_name": "S3ReadOnly",
+        "users": "old-service-account"
+      },
+      "timestamp": "2026-11-29T20:20:37.510085"
+    },
+    {
+      "finding_id": "IAM-006",
+      "title": "Policy 'EC2-Management' attached directly to users",
+      "description": "Policy 'EC2-Management' is attached directly to user(s): developer-jane. IAM best practices recommend attaching policies to groups or roles instead.",
+      "severity": "LOW",
+      "category": "IAM",
+      "resource": "arn:aws:iam::123456789012:policy/EC2-Management",
+      "remediation": "Create an IAM group with policy 'EC2-Management' attached and add the users to the group. Remove the direct policy attachment from the users.",
+      "cis_controls": [
+        {
+          "control_id": "1.16",
+          "title": "Ensure IAM policies are attached only to groups or roles",
+          "section": "Identity and Access Management"
+        }
+      ],
+      "metadata": {
+        "policy_name": "EC2-Management",
+        "users": "developer-jane"
+      },
+      "timestamp": "2026-11-29T20:20:37.510087"
+    },
+    {
+      "finding_id": "IAM-007",
+      "title": "Console user 'admin-user' lacks MFA",
+      "description": "User 'admin-user' has console access but MFA is not enabled. All users with console access should have MFA to protect against credential compromise.",
+      "severity": "MEDIUM",
+      "category": "IAM",
+      "resource": "arn:aws:iam::123456789012:user/admin-user",
+      "remediation": "Enable MFA for user 'admin-user'. Consider enforcing MFA via an IAM policy condition.",
+      "cis_controls": [
+        {
+          "control_id": "1.10",
+          "title": "Ensure multi-factor authentication (MFA) is enabled for all IAM users that have a console password",
+          "section": "Identity and Access Management"
+        }
+      ],
+      "metadata": {
+        "username": "admin-user"
+      },
+      "timestamp": "2026-11-29T20:20:37.510107"
+    },
+    {
+      "finding_id": "IAM-007",
+      "title": "Console user 'contractor-bob' lacks MFA",
+      "description": "User 'contractor-bob' has console access but MFA is not enabled. All users with console access should have MFA to protect against credential compromise.",
+      "severity": "MEDIUM",
+      "category": "IAM",
+      "resource": "arn:aws:iam::123456789012:user/contractor-bob",
+      "remediation": "Enable MFA for user 'contractor-bob'. Consider enforcing MFA via an IAM policy condition.",
+      "cis_controls": [
+        {
+          "control_id": "1.10",
+          "title": "Ensure multi-factor authentication (MFA) is enabled for all IAM users that have a console password",
+          "section": "Identity and Access Management"
+        }
+      ],
+      "metadata": {
+        "username": "contractor-bob"
+      },
+      "timestamp": "2026-11-29T20:20:37.510113"
+    },
+    {
+      "finding_id": "S3-001",
+      "title": "Bucket 'company-public-website' has a public policy",
+      "description": "S3 bucket 'company-public-website' has a bucket policy that allows public access. This may expose data to unauthorized users.",
+      "severity": "HIGH",
+      "category": "S3",
+      "resource": "arn:aws:s3:::company-public-website",
+      "remediation": "Review and restrict the bucket policy for 'company-public-website'. Enable S3 Block Public Access settings at the bucket or account level.",
+      "cis_controls": [
+        {
+          "control_id": "3.8",
+          "title": "Ensure a log metric filter and alarm exist for S3 bucket policy changes",
+          "section": "Monitoring"
+        }
+      ],
+      "metadata": {
+        "bucket_name": "company-public-website",
+        "region": "us-east-1",
+        "block_public_access": "False"
+      },
+      "timestamp": "2026-11-29T20:20:37.510147"
+    },
+    {
+      "finding_id": "S3-001",
+      "title": "Bucket 'customer-data-backup' has a public policy",
+      "description": "S3 bucket 'customer-data-backup' has a bucket policy that allows public access. This may expose data to unauthorized users.",
+      "severity": "CRITICAL",
+      "category": "S3",
+      "resource": "arn:aws:s3:::customer-data-backup",
+      "remediation": "Review and restrict the bucket policy for 'customer-data-backup'. Enable S3 Block Public Access settings at the bucket or account level.",
+      "cis_controls": [
+        {
+          "control_id": "3.8",
+          "title": "Ensure a log metric filter and alarm exist for S3 bucket policy changes",
+          "section": "Monitoring"
+        }
+      ],
+      "metadata": {
+        "bucket_name": "customer-data-backup",
+        "region": "us-east-1",
+        "block_public_access": "False"
+      },
+      "timestamp": "2026-11-29T20:20:37.510150"
+    },
+    {
+      "finding_id": "S3-002",
+      "title": "Bucket 'company-public-website' has public ACL",
+      "description": "S3 bucket 'company-public-website' has an ACL granting public access. Combined with public policy, this creates multiple exposure vectors.",
+      "severity": "HIGH",
+      "category": "S3",
+      "resource": "arn:aws:s3:::company-public-website",
+      "remediation": "Remove public ACL grants from 'company-public-website'. Enable S3 Block Public Access to prevent future public ACL configurations.",
+      "cis_controls": [
+        {
+          "control_id": "3.8",
+          "title": "Ensure a log metric filter and alarm exist for S3 bucket policy changes",
+          "section": "Monitoring"
+        }
+      ],
+      "metadata": {
+        "bucket_name": "company-public-website",
+        "region": "us-east-1"
+      },
+      "timestamp": "2026-11-29T20:20:37.510153"
+    },
+    {
+      "finding_id": "S3-003",
+      "title": "Bucket 'company-public-website' lacks encryption",
+      "description": "S3 bucket 'company-public-website' does not have server-side encryption enabled. Data at rest should be encrypted to protect against unauthorized access.",
+      "severity": "MEDIUM",
+      "category": "S3",
+      "resource": "arn:aws:s3:::company-public-website",
+      "remediation": "Enable default server-side encryption for 'company-public-website' using SSE-S3 (AES-256) or SSE-KMS for enhanced key management.",
+      "cis_controls": [],
+      "metadata": {
+        "bucket_name": "company-public-website",
+        "region": "us-east-1"
+      },
+      "timestamp": "2026-11-29T20:20:37.510156"
+    },
+    {
+      "finding_id": "S3-003",
+      "title": "Bucket 'cloudtrail-logs-bucket' lacks encryption",
+      "description": "S3 bucket 'cloudtrail-logs-bucket' does not have server-side encryption enabled. Data at rest should be encrypted to protect against unauthorized access.",
+      "severity": "MEDIUM",
+      "category": "S3",
+      "resource": "arn:aws:s3:::cloudtrail-logs-bucket",
+      "remediation": "Enable default server-side encryption for 'cloudtrail-logs-bucket' using SSE-S3 (AES-256) or SSE-KMS for enhanced key management.",
+      "cis_controls": [],
+      "metadata": {
+        "bucket_name": "cloudtrail-logs-bucket",
+        "region": "us-east-1"
+      },
+      "timestamp": "2026-11-29T20:20:37.510157"
+    },
+    {
+      "finding_id": "S3-004",
+      "title": "Bucket 'company-public-website' lacks versioning",
+      "description": "S3 bucket 'company-public-website' does not have versioning enabled. Versioning protects against accidental deletion and overwrites.",
+      "severity": "MEDIUM",
+      "category": "S3",
+      "resource": "arn:aws:s3:::company-public-website",
+      "remediation": "Enable versioning for 'company-public-website' to protect against accidental data loss. Consider lifecycle policies to manage version storage costs.",
+      "cis_controls": [],
+      "metadata": {
+        "bucket_name": "company-public-website",
+        "region": "us-east-1"
+      },
+      "timestamp": "2026-11-29T20:20:37.510160"
+    },
+    {
+      "finding_id": "S3-004",
+      "title": "Bucket 'application-logs' lacks versioning",
+      "description": "S3 bucket 'application-logs' does not have versioning enabled. Versioning protects against accidental deletion and overwrites.",
+      "severity": "MEDIUM",
+      "category": "S3",
+      "resource": "arn:aws:s3:::application-logs",
+      "remediation": "Enable versioning for 'application-logs' to protect against accidental data loss. Consider lifecycle policies to manage version storage costs.",
+      "cis_controls": [],
+      "metadata": {
+        "bucket_name": "application-logs",
+        "region": "us-west-2"
+      },
+      "timestamp": "2026-11-29T20:20:37.510162"
+    },
+    {
+      "finding_id": "S3-005",
+      "title": "Bucket 'company-public-website' lacks access logging",
+      "description": "S3 bucket 'company-public-website' does not have server access logging enabled. Access logs provide detailed records for security and audit purposes.",
+      "severity": "LOW",
+      "category": "S3",
+      "resource": "arn:aws:s3:::company-public-website",
+      "remediation": "Enable server access logging for 'company-public-website' and configure a target bucket for log delivery.",
+      "cis_controls": [
+        {
+          "control_id": "2.6",
+          "title": "Ensure S3 bucket access logging is enabled on the CloudTrail S3 bucket",
+          "section": "Logging"
+        }
+      ],
+      "metadata": {
+        "bucket_name": "company-public-website",
+        "region": "us-east-1"
+      },
+      "timestamp": "2026-11-29T20:20:37.510164"
+    },
+    {
+      "finding_id": "S3-005",
+      "title": "Bucket 'customer-data-backup' lacks access logging",
+      "description": "S3 bucket 'customer-data-backup' does not have server access logging enabled. Access logs provide detailed records for security and audit purposes.",
+      "severity": "LOW",
+      "category": "S3",
+      "resource": "arn:aws:s3:::customer-data-backup",
+      "remediation": "Enable server access logging for 'customer-data-backup' and configure a target bucket for log delivery.",
+      "cis_controls": [
+        {
+          "control_id": "2.6",
+          "title": "Ensure S3 bucket access logging is enabled on the CloudTrail S3 bucket",
+          "section": "Logging"
+        }
+      ],
+      "metadata": {
+        "bucket_name": "customer-data-backup",
+        "region": "us-east-1"
+      },
+      "timestamp": "2026-11-29T20:20:37.510166"
+    },
+    {
+      "finding_id": "S3-005",
+      "title": "Bucket 'application-logs' lacks access logging",
+      "description": "S3 bucket 'application-logs' does not have server access logging enabled. Access logs provide detailed records for security and audit purposes.",
+      "severity": "LOW",
+      "category": "S3",
+      "resource": "arn:aws:s3:::application-logs",
+      "remediation": "Enable server access logging for 'application-logs' and configure a target bucket for log delivery.",
+      "cis_controls": [
+        {
+          "control_id": "2.6",
+          "title": "Ensure S3 bucket access logging is enabled on the CloudTrail S3 bucket",
+          "section": "Logging"
+        }
+      ],
+      "metadata": {
+        "bucket_name": "application-logs",
+        "region": "us-west-2"
+      },
+      "timestamp": "2026-11-29T20:20:37.510167"
+    },
+    {
+      "finding_id": "S3-005",
+      "title": "Bucket 'cloudtrail-logs-bucket' lacks access logging",
+      "description": "S3 bucket 'cloudtrail-logs-bucket' does not have server access logging enabled. Access logs provide detailed records for security and audit purposes.",
+      "severity": "LOW",
+      "category": "S3",
+      "resource": "arn:aws:s3:::cloudtrail-logs-bucket",
+      "remediation": "Enable server access logging for 'cloudtrail-logs-bucket' and configure a target bucket for log delivery.",
+      "cis_controls": [
+        {
+          "control_id": "2.6",
+          "title": "Ensure S3 bucket access logging is enabled on the CloudTrail S3 bucket",
+          "section": "Logging"
+        }
+      ],
+      "metadata": {
+        "bucket_name": "cloudtrail-logs-bucket",
+        "region": "us-east-1"
+      },
+      "timestamp": "2026-11-29T20:20:37.510169"
+    },
+    {
+      "finding_id": "SG-001",
+      "title": "Security group 'web-server-sg' allows SSH from anywhere",
+      "description": "Security group 'web-server-sg' (sg-0a1b2c3d4e5f00001) allows inbound SSH (port 22) from 0.0.0.0/0. This exposes the SSH service to the entire internet.",
+      "severity": "HIGH",
+      "category": "Security Group",
+      "resource": "sg-0a1b2c3d4e5f00001",
+      "remediation": "Restrict SSH access in 'web-server-sg' to known IP ranges or use AWS Systems Manager Session Manager for remote access without exposing SSH.",
+      "cis_controls": [
+        {
+          "control_id": "4.1",
+          "title": "Ensure no security groups allow ingress from 0.0.0.0/0 to port 22",
+          "section": "Networking"
+        },
+        {
+          "control_id": "3.10",
+          "title": "Ensure a log metric filter and alarm exist for security group changes",
+          "section": "Monitoring"
+        }
+      ],
+      "metadata": {
+        "group_id": "sg-0a1b2c3d4e5f00001",
+        "group_name": "web-server-sg",
+        "vpc_id": "vpc-0a1b2c3d4e5f00001",
+        "port": "22",
+        "cidr": "0.0.0.0/0"
+      },
+      "timestamp": "2026-11-29T20:20:37.510197"
+    },
+    {
+      "finding_id": "SG-001",
+      "title": "Security group 'old-test-sg' allows SSH from anywhere",
+      "description": "Security group 'old-test-sg' (sg-0a1b2c3d4e5f00004) allows inbound SSH (port 22) from 0.0.0.0/0. This exposes the SSH service to the entire internet.",
+      "severity": "HIGH",
+      "category": "Security Group",
+      "resource": "sg-0a1b2c3d4e5f00004",
+      "remediation": "Restrict SSH access in 'old-test-sg' to known IP ranges or use AWS Systems Manager Session Manager for remote access without exposing SSH.",
+      "cis_controls": [
+        {
+          "control_id": "4.1",
+          "title": "Ensure no security groups allow ingress from 0.0.0.0/0 to port 22",
+          "section": "Networking"
+        },
+        {
+          "control_id": "3.10",
+          "title": "Ensure a log metric filter and alarm exist for security group changes",
+          "section": "Monitoring"
+        }
+      ],
+      "metadata": {
+        "group_id": "sg-0a1b2c3d4e5f00004",
+        "group_name": "old-test-sg",
+        "vpc_id": "vpc-0a1b2c3d4e5f00001",
+        "port": "22",
+        "cidr": "0.0.0.0/0"
+      },
+      "timestamp": "2026-11-29T20:20:37.510202"
+    },
+    {
+      "finding_id": "SG-002",
+      "title": "Security group 'windows-server-sg' allows RDP from anywhere",
+      "description": "Security group 'windows-server-sg' (sg-0a1b2c3d4e5f00002) allows inbound RDP (port 3389) from 0.0.0.0/0. This exposes Windows Remote Desktop to the entire internet.",
+      "severity": "HIGH",
+      "category": "Security Group",
+      "resource": "sg-0a1b2c3d4e5f00002",
+      "remediation": "Restrict RDP access in 'windows-server-sg' to known IP ranges. Consider using a VPN or AWS Systems Manager for remote access.",
+      "cis_controls": [
+        {
+          "control_id": "4.2",
+          "title": "Ensure no security groups allow ingress from 0.0.0.0/0 to port 3389",
+          "section": "Networking"
+        },
+        {
+          "control_id": "3.10",
+          "title": "Ensure a log metric filter and alarm exist for security group changes",
+          "section": "Monitoring"
+        }
+      ],
+      "metadata": {
+        "group_id": "sg-0a1b2c3d4e5f00002",
+        "group_name": "windows-server-sg",
+        "vpc_id": "vpc-0a1b2c3d4e5f00001",
+        "port": "3389",
+        "cidr": "0.0.0.0/0"
+      },
+      "timestamp": "2026-11-29T20:20:37.510207"
+    },
+    {
+      "finding_id": "SG-002",
+      "title": "Security group 'old-test-sg' allows RDP from anywhere",
+      "description": "Security group 'old-test-sg' (sg-0a1b2c3d4e5f00004) allows inbound RDP (port 3389) from 0.0.0.0/0. This exposes Windows Remote Desktop to the entire internet.",
+      "severity": "HIGH",
+      "category": "Security Group",
+      "resource": "sg-0a1b2c3d4e5f00004",
+      "remediation": "Restrict RDP access in 'old-test-sg' to known IP ranges. Consider using a VPN or AWS Systems Manager for remote access.",
+      "cis_controls": [
+        {
+          "control_id": "4.2",
+          "title": "Ensure no security groups allow ingress from 0.0.0.0/0 to port 3389",
+          "section": "Networking"
+        },
+        {
+          "control_id": "3.10",
+          "title": "Ensure a log metric filter and alarm exist for security group changes",
+          "section": "Monitoring"
+        }
+      ],
+      "metadata": {
+        "group_id": "sg-0a1b2c3d4e5f00004",
+        "group_name": "old-test-sg",
+        "vpc_id": "vpc-0a1b2c3d4e5f00001",
+        "port": "3389",
+        "cidr": "0.0.0.0/0"
+      },
+      "timestamp": "2026-11-29T20:20:37.510209"
+    },
+    {
+      "finding_id": "SG-003",
+      "title": "Security group 'database-sg' allows PostgreSQL from anywhere",
+      "description": "Security group 'database-sg' (sg-0a1b2c3d4e5f00003) allows inbound PostgreSQL (port 5432) from 0.0.0.0/0. Database ports should never be exposed to the internet.",
+      "severity": "HIGH",
+      "category": "Security Group",
+      "resource": "sg-0a1b2c3d4e5f00003",
+      "remediation": "Restrict PostgreSQL access in 'database-sg' to application subnets only. Databases should not be directly accessible from the internet.",
+      "cis_controls": [
+        {
+          "control_id": "3.10",
+          "title": "Ensure a log metric filter and alarm exist for security group changes",
+          "section": "Monitoring"
+        }
+      ],
+      "metadata": {
+        "group_id": "sg-0a1b2c3d4e5f00003",
+        "group_name": "database-sg",
+        "vpc_id": "vpc-0a1b2c3d4e5f00001",
+        "port": "5432",
+        "database": "PostgreSQL",
+        "cidr": "0.0.0.0/0"
+      },
+      "timestamp": "2026-11-29T20:20:37.510218"
+    },
+    {
+      "finding_id": "SG-003",
+      "title": "Security group 'database-sg' allows MSSQL from anywhere",
+      "description": "Security group 'database-sg' (sg-0a1b2c3d4e5f00003) allows inbound MSSQL (port 1433) from 0.0.0.0/0. Database ports should never be exposed to the internet.",
+      "severity": "HIGH",
+      "category": "Security Group",
+      "resource": "sg-0a1b2c3d4e5f00003",
+      "remediation": "Restrict MSSQL access in 'database-sg' to application subnets only. Databases should not be directly accessible from the internet.",
+      "cis_controls": [
+        {
+          "control_id": "3.10",
+          "title": "Ensure a log metric filter and alarm exist for security group changes",
+          "section": "Monitoring"
+        }
+      ],
+      "metadata": {
+        "group_id": "sg-0a1b2c3d4e5f00003",
+        "group_name": "database-sg",
+        "vpc_id": "vpc-0a1b2c3d4e5f00001",
+        "port": "1433",
+        "database": "MSSQL",
+        "cidr": "0.0.0.0/0"
+      },
+      "timestamp": "2026-11-29T20:20:37.510223"
+    },
+    {
+      "finding_id": "SG-003",
+      "title": "Security group 'old-test-sg' allows MySQL from anywhere",
+      "description": "Security group 'old-test-sg' (sg-0a1b2c3d4e5f00004) allows inbound MySQL (port 3306) from 0.0.0.0/0. Database ports should never be exposed to the internet.",
+      "severity": "HIGH",
+      "category": "Security Group",
+      "resource": "sg-0a1b2c3d4e5f00004",
+      "remediation": "Restrict MySQL access in 'old-test-sg' to application subnets only. Databases should not be directly accessible from the internet.",
+      "cis_controls": [
+        {
+          "control_id": "3.10",
+          "title": "Ensure a log metric filter and alarm exist for security group changes",
+          "section": "Monitoring"
+        }
+      ],
+      "metadata": {
+        "group_id": "sg-0a1b2c3d4e5f00004",
+        "group_name": "old-test-sg",
+        "vpc_id": "vpc-0a1b2c3d4e5f00001",
+        "port": "3306",
+        "database": "MySQL",
+        "cidr": "0.0.0.0/0"
+      },
+      "timestamp": "2026-11-29T20:20:37.510225"
+    },
+    {
+      "finding_id": "SG-003",
+      "title": "Security group 'old-test-sg' allows PostgreSQL from anywhere",
+      "description": "Security group 'old-test-sg' (sg-0a1b2c3d4e5f00004) allows inbound PostgreSQL (port 5432) from 0.0.0.0/0. Database ports should never be exposed to the internet.",
+      "severity": "HIGH",
+      "category": "Security Group",
+      "resource": "sg-0a1b2c3d4e5f00004",
+      "remediation": "Restrict PostgreSQL access in 'old-test-sg' to application subnets only. Databases should not be directly accessible from the internet.",
+      "cis_controls": [
+        {
+          "control_id": "3.10",
+          "title": "Ensure a log metric filter and alarm exist for security group changes",
+          "section": "Monitoring"
+        }
+      ],
+      "metadata": {
+        "group_id": "sg-0a1b2c3d4e5f00004",
+        "group_name": "old-test-sg",
+        "vpc_id": "vpc-0a1b2c3d4e5f00001",
+        "port": "5432",
+        "database": "PostgreSQL",
+        "cidr": "0.0.0.0/0"
+      },
+      "timestamp": "2026-11-29T20:20:37.510227"
+    },
+    {
+      "finding_id": "SG-003",
+      "title": "Security group 'old-test-sg' allows MSSQL from anywhere",
+      "description": "Security group 'old-test-sg' (sg-0a1b2c3d4e5f00004) allows inbound MSSQL (port 1433) from 0.0.0.0/0. Database ports should never be exposed to the internet.",
+      "severity": "HIGH",
+      "category": "Security Group",
+      "resource": "sg-0a1b2c3d4e5f00004",
+      "remediation": "Restrict MSSQL access in 'old-test-sg' to application subnets only. Databases should not be directly accessible from the internet.",
+      "cis_controls": [
+        {
+          "control_id": "3.10",
+          "title": "Ensure a log metric filter and alarm exist for security group changes",
+          "section": "Monitoring"
+        }
+      ],
+      "metadata": {
+        "group_id": "sg-0a1b2c3d4e5f00004",
+        "group_name": "old-test-sg",
+        "vpc_id": "vpc-0a1b2c3d4e5f00001",
+        "port": "1433",
+        "database": "MSSQL",
+        "cidr": "0.0.0.0/0"
+      },
+      "timestamp": "2026-11-29T20:20:37.510229"
+    },
+    {
+      "finding_id": "SG-004",
+      "title": "Security group 'database-sg' has broad CIDR range",
+      "description": "Security group 'database-sg' (sg-0a1b2c3d4e5f00003) has an inbound rule with CIDR 10.0.0.0/8 (/8) on port(s) 3306-3306. This covers a very large IP range.",
+      "severity": "MEDIUM",
+      "category": "Security Group",
+      "resource": "sg-0a1b2c3d4e5f00003",
+      "remediation": "Narrow the CIDR range in 'database-sg' to the minimum required IP range. Use /24 or smaller subnets where possible.",
+      "cis_controls": [
+        {
+          "control_id": "3.10",
+          "title": "Ensure a log metric filter and alarm exist for security group changes",
+          "section": "Monitoring"
+        }
+      ],
+      "metadata": {
+        "group_id": "sg-0a1b2c3d4e5f00003",
+        "group_name": "database-sg",
+        "cidr": "10.0.0.0/8",
+        "prefix_length": "8"
+      },
+      "timestamp": "2026-11-29T20:20:37.510236"
+    },
+    {
+      "finding_id": "SG-005",
+      "title": "Security group 'old-test-sg' is unused",
+      "description": "Security group 'old-test-sg' (sg-0a1b2c3d4e5f00004) is not attached to any instances. Unused security groups increase the attack surface and should be reviewed.",
+      "severity": "LOW",
+      "category": "Security Group",
+      "resource": "sg-0a1b2c3d4e5f00004",
+      "remediation": "Review security group 'old-test-sg' and delete it if no longer needed. Unused security groups may indicate stale infrastructure.",
+      "cis_controls": [],
+      "metadata": {
+        "group_id": "sg-0a1b2c3d4e5f00004",
+        "group_name": "old-test-sg",
+        "vpc_id": "vpc-0a1b2c3d4e5f00001"
+      },
+      "timestamp": "2026-11-29T20:20:37.510240"
+    },
+    {
+      "finding_id": "CT-002",
+      "title": "Trail 'default-trail' lacks log file validation",
+      "description": "CloudTrail trail 'default-trail' does not have log file validation enabled. Without validation, it is not possible to verify log file integrity.",
+      "severity": "MEDIUM",
+      "category": "CloudTrail",
+      "resource": "default-trail",
+      "remediation": "Enable log file validation for trail 'default-trail' to ensure integrity of delivered log files using digest files with digital signatures.",
+      "cis_controls": [
+        {
+          "control_id": "2.2",
+          "title": "Ensure CloudTrail log file validation is enabled",
+          "section": "Logging"
+        }
+      ],
+      "metadata": {
+        "trail_name": "default-trail"
+      },
+      "timestamp": "2026-11-29T20:20:37.510281"
+    },
+    {
+      "finding_id": "CT-003",
+      "title": "CloudTrail S3 bucket for 'default-trail' lacks access logging",
+      "description": "The S3 bucket 'cloudtrail-logs-bucket' used by CloudTrail trail 'default-trail' does not have access logging enabled. Access logs provide audit trail for the CloudTrail log files themselves.",
+      "severity": "MEDIUM",
+      "category": "CloudTrail",
+      "resource": "cloudtrail-logs-bucket",
+      "remediation": "Enable server access logging on S3 bucket 'cloudtrail-logs-bucket' to monitor access to CloudTrail log files.",
+      "cis_controls": [
+        {
+          "control_id": "2.6",
+          "title": "Ensure S3 bucket access logging is enabled on the CloudTrail S3 bucket",
+          "section": "Logging"
+        }
+      ],
+      "metadata": {
+        "trail_name": "default-trail",
+        "s3_bucket": "cloudtrail-logs-bucket"
+      },
+      "timestamp": "2026-11-29T20:20:37.510285"
+    },
+    {
+      "finding_id": "CT-004",
+      "title": "Trail 'default-trail' lacks CloudWatch integration",
+      "description": "CloudTrail trail 'default-trail' is not integrated with CloudWatch Logs. CloudWatch integration enables real-time monitoring and alerting on API activity.",
+      "severity": "MEDIUM",
+      "category": "CloudTrail",
+      "resource": "default-trail",
+      "remediation": "Configure CloudWatch Logs integration for trail 'default-trail' to enable real-time monitoring and create metric filters for security-relevant events.",
+      "cis_controls": [
+        {
+          "control_id": "3.1",
+          "title": "Ensure a log metric filter and alarm exist for unauthorized API calls",
+          "section": "Monitoring"
+        },
+        {
+          "control_id": "3.3",
+          "title": "Ensure a log metric filter and alarm exist for usage of 'root' account",
+          "section": "Monitoring"
+        },
+        {
+          "control_id": "3.4",
+          "title": "Ensure a log metric filter and alarm exist for IAM policy changes",
+          "section": "Monitoring"
+        },
+        {
+          "control_id": "3.5",
+          "title": "Ensure a log metric filter and alarm exist for CloudTrail configuration changes",
+          "section": "Monitoring"
+        }
+      ],
+      "metadata": {
+        "trail_name": "default-trail"
+      },
+      "timestamp": "2026-11-29T20:20:37.510289"
+    },
+    {
+      "finding_id": "CT-005",
+      "title": "Trail 'default-trail' logs are not encrypted with KMS",
+      "description": "CloudTrail trail 'default-trail' does not use SSE-KMS encryption. While S3 default encryption may be active, KMS CMK encryption provides additional access controls and audit capabilities.",
+      "severity": "MEDIUM",
+      "category": "CloudTrail",
+      "resource": "default-trail",
+      "remediation": "Configure SSE-KMS encryption for trail 'default-trail' using an AWS KMS customer-managed key (CMK) to enhance access control and auditability.",
+      "cis_controls": [
+        {
+          "control_id": "2.7",
+          "title": "Ensure CloudTrail logs are encrypted at rest using KMS CMKs",
+          "section": "Logging"
+        }
+      ],
+      "metadata": {
+        "trail_name": "default-trail"
+      },
+      "timestamp": "2026-11-29T20:20:37.510292"
+    }
+  ],
+  "audit_modules": [
+    {
+      "module_name": "IAM Auditor",
+      "category": "IAM",
+      "checks_performed": 7,
+      "checks_passed": 0,
+      "findings_count": 11,
+      "duration_seconds": 9.274482727050781e-05
+    },
+    {
+      "module_name": "S3 Auditor",
+      "category": "S3",
+      "checks_performed": 5,
+      "checks_passed": 0,
+      "findings_count": 11,
+      "duration_seconds": 3.552436828613281e-05
+    },
+    {
+      "module_name": "Security Group Auditor",
+      "category": "Security Group",
+      "checks_performed": 5,
+      "checks_passed": 0,
+      "findings_count": 11,
+      "duration_seconds": 6.4849853515625e-05
+    },
+    {
+      "module_name": "CloudTrail Auditor",
+      "category": "CloudTrail",
+      "checks_performed": 6,
+      "checks_passed": 2,
+      "findings_count": 4,
+      "duration_seconds": 2.288818359375e-05
+    }
+  ]
+}

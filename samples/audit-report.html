@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cloud Audit Report -- 123456789012</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, monospace;
+    background: #0d1117;
+    color: #e6edf3;
+    line-height: 1.6;
+    padding: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+h1 { color: #58a6ff; font-size: 1.8em; margin-bottom: 8px; }
+h2 { color: #58a6ff; font-size: 1.4em; margin: 30px 0 15px 0; border-bottom: 1px solid #30363d; padding-bottom: 8px; }
+h3 { color: #c9d1d9; font-size: 1.1em; margin: 10px 0 5px 0; }
+.subtitle { color: #8b949e; font-size: 0.9em; }
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin: 20px 0;
+}
+.summary-card {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 16px;
+    text-align: center;
+}
+.summary-card .count {
+    font-size: 2em;
+    font-weight: bold;
+    display: block;
+}
+.summary-card .label { color: #8b949e; font-size: 0.85em; }
+.finding {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 16px;
+    margin: 10px 0;
+    border-left: 4px solid;
+}
+.finding-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+.severity-badge {
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.8em;
+    font-weight: bold;
+    color: #0d1117;
+}
+.finding-meta { color: #8b949e; font-size: 0.85em; margin: 4px 0; }
+.finding-desc { margin: 8px 0; }
+.remediation {
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 4px;
+    padding: 10px;
+    margin-top: 8px;
+    font-size: 0.9em;
+}
+.remediation-title { color: #3fb950; font-weight: bold; margin-bottom: 4px; }
+.cis-tag {
+    display: inline-block;
+    background: #1f2937;
+    border: 1px solid #374151;
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 0.8em;
+    color: #93c5fd;
+    margin: 2px;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+}
+th, td {
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid #30363d;
+}
+th { background: #161b22; color: #58a6ff; font-weight: 600; }
+tr:hover { background: #161b22; }
+.pass { color: #3fb950; }
+.fail { color: #ff4444; }
+.footer {
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid #30363d;
+    color: #8b949e;
+    font-size: 0.85em;
+    text-align: center;
+}
+.filter-bar {
+    margin: 15px 0;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.filter-btn {
+    background: #21262d;
+    border: 1px solid #30363d;
+    color: #e6edf3;
+    padding: 4px 12px;
+    border-radius: 16px;
+    cursor: pointer;
+    font-size: 0.85em;
+}
+.filter-btn:hover { background: #30363d; }
+.filter-btn.active { background: #1f6feb; border-color: #1f6feb; }
+.section { margin: 20px 0; }
+</style>
+</head>
+<body>
+<h1>Cloud Security Audit Report</h1>
+<p class="subtitle">
+    Account: 123456789012 | Region: us-east-1 |
+    Mode: Mock/Demo Mode | Generated: 2026-11-29 20:20:37 UTC
+</p>
+<div class="summary-grid">
+<div class="summary-card"><span class="count" style="color: #58a6ff">37</span><span class="label">Total Findings</span></div>
+<div class="summary-card"><span class="count" style="color: #ff4444">4</span><span class="label">CRITICAL</span></div>
+<div class="summary-card"><span class="count" style="color: #ff8800">12</span><span class="label">HIGH</span></div>
+<div class="summary-card"><span class="count" style="color: #ffcc00">12</span><span class="label">MEDIUM</span></div>
+<div class="summary-card"><span class="count" style="color: #44aaff">9</span><span class="label">LOW</span></div>
+<div class="summary-card"><span class="count" style="color: #888888">0</span><span class="label">INFO</span></div>
+<div class="summary-card"><span class="count" style="color: #3fb950">2/23</span><span class="label">Checks Passed</span></div>
+</div>
+<h2>Findings</h2>
+<div class="section">
+<h3>CRITICAL (4)</h3>
+<div class="finding" style="border-left-color: #ff4444; background: #3d1111"><div class="finding-header"><h3>Root account has active access keys</h3><span class="severity-badge" style="background: #ff4444">CRITICAL</span></div><div class="finding-meta">IAM-001 | IAM | Resource: arn:aws:iam::123456789012:root</div><div class="finding-desc">The root account has 1 active access key(s). Root access keys provide unrestricted access to all AWS resources and should be removed.</div>
+<div class="finding-meta">CIS Controls: <span class="cis-tag">CIS 1.4</span></div>
+<div class="remediation"><div class="remediation-title">Remediation</div>Delete root account access keys immediately. Use IAM users with appropriate permissions instead. Navigate to Security Credentials in the AWS Console under the root account and deactivate/delete all access keys.</div></div>
+<div class="finding" style="border-left-color: #ff4444; background: #3d1111"><div class="finding-header"><h3>Root account MFA is not enabled</h3><span class="severity-badge" style="background: #ff4444">CRITICAL</span></div><div class="finding-meta">IAM-002 | IAM | Resource: arn:aws:iam::123456789012:root</div><div class="finding-desc">The root account does not have multi-factor authentication (MFA) enabled. The root account has unrestricted access to all AWS resources.</div>
+<div class="finding-meta">CIS Controls: <span class="cis-tag">CIS 1.5</span></div>
+<div class="remediation"><div class="remediation-title">Remediation</div>Enable MFA for the root account using a hardware MFA device or virtual MFA application. Navigate to the IAM console -- Security Credentials -- Assign MFA device.</div></div>
+<div class="finding" style="border-left-color: #ff4444; background: #3d1111"><div class="finding-header"><h3>Admin user &#x27;admin-user&#x27; lacks MFA</h3><span class="severity-badge" style="background: #ff4444">CRITICAL</span></div><div class="finding-meta">IAM-003 | IAM | Resource: arn:aws:iam::123456789012:user/admin-user</div><div class="finding-desc">User &#x27;admin-user&#x27; has administrator access but does not have MFA enabled. This allows full AWS access with only a password.</div>
+<div class="finding-meta">CIS Controls: <span class="cis-tag">CIS 1.5</span> <span class="cis-tag">CIS 1.10</span></div>
+<div class="remediation"><div class="remediation-title">Remediation</div>Enable MFA for user &#x27;admin-user&#x27; immediately. Use the IAM console to assign a virtual or hardware MFA device.</div></div>
+<div class="finding" style="border-left-color: #ff4444; background: #3d1111"><div class="finding-header"><h3>Bucket &#x27;customer-data-backup&#x27; has a public policy</h3><span class="severity-badge" style="background: #ff4444">CRITICAL</span></div><div class="finding-meta">S3-001 | S3 | Resource: arn:aws:s3:::customer-data-backup</div><div class="finding-desc">S3 bucket &#x27;customer-data-backup&#x27; has a bucket policy that allows public access. This may expose data to unauthorized users.</div>
+<div class="finding-meta">CIS Controls: <span class="cis-tag">CIS 3.8</span></div>
+<div class="remediation"><div class="remediation-title">Remediation</div>Review and restrict the bucket policy for &#x27;customer-data-backup&#x27;. Enable S3 Block Public Access settings at the bucket or account level.</div></div>
+</div>
+<div class="section">
+<h3>HIGH (12)</h3>
+<div class="finding" style="border-left-color: #ff8800; background: #3d2211"><div class="finding-header"><h3>Policy &#x27;AdminAccess-Wildcard&#x27; has wildcard permissions</h3><span class="severity-badge" style="background: #ff8800">HIGH</span></div><div class="finding-meta">IAM-004 | IAM | Resource: arn:aws:iam::123456789012:policy/AdminAccess-Wildcard</div><div class="finding-desc">Policy &#x27;AdminAccess-Wildcard&#x27; grants &#x27;Allow&#x27; on all actions (&#x27;*&#x27;) for all resources (&#x27;*&#x27;). This is equivalent to full administrator access.</div>
+<div class="finding-meta">CIS Controls: <span class="cis-tag">CIS 1.16</span></div>
+<div class="remediation"><div class="remediation-title">Remediation</div>Review and restrict policy &#x27;AdminAccess-Wildcard&#x27; to grant only the minimum permissions required. Replace wildcard actions with specific service actions.</div></div>
+<div class="finding" style="border-left-color: #ff8800; background: #3d2211"><div class="finding-header"><h3>Bucket &#x27;company-public-website&#x27; has a public policy</h3><span class="severity-badge" style="background: #ff8800">HIGH</span></div><div class="finding-meta">S3-001 | S3 | Resource: arn:aws:s3:::company-public-website</div><div class="finding-desc">S3 bucket &#x27;company-public-website&#x27; has a bucket policy that allows public access. This may expose data to unauthorized users.</div>
+<div class="finding-meta">CIS Controls: <span class="cis-tag">CIS 3.8</span></div>
+<div class="remediation"><div class="remediation-title">Remediation</div>Review and restrict the bucket policy for &#x27;company-public-website&#x27;. Enable S3 Block Public Access settings at the bucket or account level.</div></div>
+<div class="finding" style="border-left-color: #ff8800; background: #3d2211"><div class="finding-header"><h3>Bucket &#x27;company-public-website&#x27; has public ACL</h3><span class="severity-badge" style="background: #ff8800">HIGH</span></div><div class="finding-meta">S3-002 | S3 | Resource: arn:aws:s3:::company-public-website</div><div class="finding-desc">S3 bucket &#x27;company-public-website&#x27; has an ACL granting public access. Combined with public policy, this creates multiple exposure vectors.</div>
+<div class="finding-meta">CIS Controls: <span class="cis-tag">CIS 3.8</span></div>
+<div class="remediation"><div class="remediation-title">Remediation</div>Remove public ACL grants from &#x27;company-public-website&#x27;. Enable S3 Block Public Access to prevent future public ACL configurations.</div></div>
+<div class="finding" style="border-left-color: #ff8800; background: #3d2211"><div class="finding-header"><h3>Security group &#x27;web-server-sg&#x27; allows SSH from anywhere</h3><span class="severity-badge" style="background: #ff8800">HIGH</span></div><div class="finding-meta">SG-001 | Security Group | Resource: sg-0a1b2c3d4e5f00001</div><div class="finding-desc">Security group &#x27;web-server-sg&#x27; (sg-0a1b2c3d4e5f00001) allows inbound SSH (port 22) from 0.0.0.0/0. This exposes the SSH service to the entire internet.</div>
+<div class="finding-meta">CIS Controls: <span class="cis-tag">CIS 4.1</span> <span class="cis-tag">CIS 3.10</span></div>
+<div class="remediation"><div class="remediation-title">Remediation</div>Restrict SSH access in &#x27;web-server-sg&#x27; to known IP ranges or use AWS Systems Manager Session Manager for remote access without exposing SSH.</div></div>
+<div class="finding" style="border-left-color: #ff8800; background: #3d2211"><div class="finding-header"><h3>Security group &#x27;old-test-sg&#x27; allows SSH from anywhere</h3><span class="severity-badge" style="background: #ff8800">HIGH</span></div><div class="finding-meta">SG-001 | Security Group | Resource: sg-0a1b2c3d4e5f00004</div><div class="finding-desc">Security group &#x27;old-test-sg&#x27; (sg-0a1b2c3d4e5f00004) allows inbound SSH (port 22) from 0.0.0.0/0. This exposes the SSH service to the entire internet.</div>
+<div class="finding-meta">CIS Controls: <span class="cis-tag">CIS 4.1</span> <span class="cis-tag">CIS 3.10</span></div>
+<div class="remediation"><div class="remediation-title">Remediation</div>Restrict SSH access in &#x27;old-test-sg&#x27; to known IP ranges or use AWS Systems Manager Session Manager for remote access without exposing SSH.</div></div>
+<div class="finding" style="border-left-color: #ff8800; background: #3d2211"><div class="finding-header"><h3>Security group &#x27;windows-server-sg&#x27; allows RDP from anywhere</h3><span class="severity-badge" style="background: #ff8800">HIGH</span></div><div class="finding-meta">SG-002 | Security Group | Resource: sg-0a1b2c3d4e5f00002</div><div class="finding-desc">Security group &#x27;windows-server-sg&#x27; (sg-0a1b2c3d4e5f00002) allows inbound RDP (port 3389) from 0.0.0.0/0. This exposes Windows Remote Desktop to the entire internet.</div>
+<div class="finding-meta">CIS Controls: <span class="cis-tag">CIS 4.2</span> <span class="cis-tag">CIS 3.10</span></div>
+<div class="remediation"><div class="remediation-title">Remediation</div>Restrict RDP access in &#x27;windows-server-sg&#x27; to known IP ranges. Consider using a VPN or AWS Systems Manager for remote access.</div></div>
+<div class="finding" style="border-left-color: #ff8800; background: #3d2211"><div class="finding-header"><h3>Security group &#x27;old-test-sg&#x27; allows RDP from anywhere</h3><span class="severity-badge" style="background: #ff8800">HIGH</span></div><div class="finding-meta">SG-002 | Security Group | Resource: sg-0a1b2c3d4e5f00004</div><div class="finding-desc">Security group &#x27;old-test-sg&#x27; (sg-0a1b2c3d4e5f00004) allows inbound RDP (port 3389) from 0.0.0.0/0. This exposes Windows Remote Desktop to the entire internet.</div>
+<div class="finding-meta">CIS Controls: <span class="cis-tag">CIS 4.2</span> <span class="cis-tag">CIS 3.10</span></div>
+<div class="remediation"><div class="remediation-title">Remediation</div>Restrict RDP access in &#x27;old-test-sg&#x27; to known IP ranges. Consider using a VPN or AWS Systems Manager for remote access.</div></div>
+<div class="finding" style="border-left-color: #ff8800; background: #3d2211"><div class="finding-header"><h3>Security group &#x27;database-sg&#x27; allows PostgreSQL from anywhere</h3><span class="severity-badge" style="background: #ff8800">HIGH</span></div><div class="finding-meta">SG-003 | Security Group | Resource: sg-0a1b2c3d4e5f00003</div><div class="finding-desc">Security group &#x27;database-sg&#x27; (sg-0a1b2c3d4e5f00003) allows inbound PostgreSQL (port 5432) from 0.0.0.0/0. Database ports should never be exposed to the internet.</div>
+<div class="finding-meta">CIS Controls: <span class="cis-tag">CIS 3.10</span></div>
+<div class="remediation"><div class="remediation-title">Remediation</div>Restrict PostgreSQL access in &#x27;database-sg&#x27; to application subnets only. Databases should not be directly accessible from the internet.</div></div>
+<div class="finding" style="border-left-color: #ff8800; background: #3d2211"><div class="finding-header"><h3>Security group &#x27;database-sg&#x27; allows MSSQL from anywhere</h3><span class="severity-badge" style="background: #ff8800">HIGH</span></div><div class="finding-meta">SG-003 | Security Group | Resource: sg-0a1b2c3d4e5f00003</div><div class="finding-desc">Security group &#x27;database-sg&#x27; (sg-0a1b2c3d4e5f00003) allows inbound MSSQL (port 1433) from 0.0.0.0/0. Database ports should never be exposed to the internet.</div>
+<div class="finding-meta">CIS Controls: <span class="cis-tag">CIS 3.10</span></div>
+<div class="remediation"><div class="remediation-title">Remediation</div>Restrict MSSQL access in &#x27;database-sg&#x27; to application subnets only. Databases should not be directly accessible from the internet.</div></div>
+<div class="finding" style="border-left-color: #ff8800; background: #3d2211"><div class="finding-header"><h3>Security group &#x27;old-test-sg&#x27; allows MySQL from anywhere</h3><span class="severity-badge" style="background: #ff8800">HIGH</span></div><div class="finding-meta">SG-003 | Security Group | Resource: sg-0a1b2c3d4e5f00004</div><div class="finding-desc">Security group &#x27;old-test-sg&#x27; (sg-0a1b2c3d4e5f00004) allows inbound MySQL (port 3306) from 0.0.0.0/0. Database ports should never be exposed to the internet.</div>
+<div class="finding-meta">CIS Controls: <span class="cis-tag">CIS 3.10</span></div>
+<div class="remediation"><div class="remediation-title">Remediation</div>Restrict MySQL access in &#x27;old-test-sg&#x27; to application subnets only. Databases should not be directly accessible from the internet.</div></div>
+<div class="finding" style="border-left-color: #ff8800; background: #3d2211"><div class="finding-header"><h3>Security group &#x27;old-test-sg&#x27; allows PostgreSQL from anywhere</h3><span class="severity-badge" style="background: #ff8800">HIGH</span></div><div class="finding-meta">SG-003 | Security Group | Resource: sg-0a1b2c3d4e5f00004</div><div class="finding-desc">Security group &#x27;old-test-sg&#x27; (sg-0a1b2c3d4e5f00004) allows inbound PostgreSQL (port 5432) from 0.0.0.0/0. Database ports should never be exposed to the internet.</div>
+<div class="finding-meta">CIS Controls: <span class="cis-tag">CIS 3.10</span></div>
+<div class="remediation"><div class="remediation-title">Remediation</div>Restrict PostgreSQL access in &#x27;old-test-sg&#x27; to application subnets only. Databases should not be directly accessible from the internet.</div></div>
+<div class="finding" style="border-left-color: #ff8800; background: #3d2211"><div class="finding-header"><h3>Security group &#x27;old-test-sg&#x27; allows MSSQL from anywhere</h3><span class="severity-badge" style="background: #ff8800">HIGH</span></div><div class="finding-meta">SG-003 | Security Group | Resource: sg-0a1b2c3d4e5f00004</div><div class="finding-desc">Security group &#x27;old-test-sg&#x27; (sg-0a1b2c3d4e5f00004) allows inbound MSSQL (port 1433) from 0.0.0.0/0. Database ports should never be exposed to the internet.</div>
+<div class="finding-meta">CIS Controls: <span class="cis-tag">CIS 3.10</span></div>
+<div class="remediation"><div class="remediation-title">Remediation</div>Restrict MSSQL access in &#x27;old-test-sg&#x27; to application subnets only. Databases should not be directly accessible from the internet.</div></div>
+</div>
+<div class="section">
+<h3>MEDIUM (12)</h3>
+<div class="finding" style="border-left-color: #ffcc00; background: #3d3311"><div class="finding-header"><h3>Unused access key for &#x27;old-service-account&#x27;</h3><span class="severity-badge" style="background: #ffcc00">MEDIUM</span></div><div class="finding-meta">IAM-005 | IAM | Resource: arn:aws:iam::123456789012:user/old-service-account</div><div class="finding-desc">Access key &#x27;AKIA00000000SVC00001&#x27; for user &#x27;old-service-account&#x27; has not been used in 120 days (threshold: 90 days).</div>
+<div class="remediation"><div class="remediation-title">Remediation</div>Deactivate or delete access key &#x27;AKIA00000000SVC00001&#x27; for user &#x27;old-service-account&#x27;. If the key is still needed, rotate it and update any applications.</div></div>
+<div class="finding" style="border-left-color: #ffcc00; background: #3d3311"><div class="finding-header"><h3>Console user &#x27;admin-user&#x27; lacks MFA</h3><span class="severity-badge" style="background: #ffcc00">MEDIUM</span></div><div class="finding-meta">IAM-007 | IAM | Resource: arn:aws:iam::123456789012:user/admin-user</div><div class="finding-desc">User &#x27;admin-user&#x27; has console access but MFA is not enabled. All users with console access should have MFA to protect against credential compromise.</div>
+<div class="finding-meta">CIS Controls: <span class="cis-tag">CIS 1.10</span></div>
+<div class="remediation"><div class="remediation-title">Remediation</div>Enable MFA for user &#x27;admin-user&#x27;. Consider enforcing MFA via an IAM policy condition.</div></div>
+<div class="finding" style="border-left-color: #ffcc00; background: #3d3311"><div class="finding-header"><h3>Console user &#x27;contractor-bob&#x27; lacks MFA</h3><span class="severity-badge" style="background: #ffcc00">MEDIUM</span></div><div class="finding-meta">IAM-007 | IAM | Resource: arn:aws:iam::123456789012:user/contractor-bob</div><div class="finding-desc">User &#x27;contractor-bob&#x27; has console access but MFA is not enabled. All users with console access should have MFA to protect against credential compromise.</div>
+<div class="finding-meta">CIS Controls: <span class="cis-tag">CIS 1.10</span></div>
+<div class="remediation"><div class="remediation-title">Remediation</div>Enable MFA for user &#x27;contractor-bob&#x27;. Consider enforcing MFA via an IAM policy condition.</div></div>
+<div class="finding" style="border-left-color: #ffcc00; background: #3d3311"><div class="finding-header"><h3>Bucket &#x27;company-public-website&#x27; lacks encryption</h3><span class="severity-badge" style="background: #ffcc00">MEDIUM</span></div><div class="finding-meta">S3-003 | S3 | Resource: arn:aws:s3:::company-public-website</div><div class="finding-desc">S3 bucket &#x27;company-public-website&#x27; does not have server-side encryption enabled. Data at rest should be encrypted to protect against unauthorized access.</div>
+<div class="remediation"><div class="remediation-title">Remediation</div>Enable default server-side encryption for &#x27;company-public-website&#x27; using SSE-S3 (AES-256) or SSE-KMS for enhanced key management.</div></div>
+<div class="finding" style="border-left-color: #ffcc00; background: #3d3311"><div class="finding-header"><h3>Bucket &#x27;cloudtrail-logs-bucket&#x27; lacks encryption</h3><span class="severity-badge" style="background: #ffcc00">MEDIUM</span></div><div class="finding-meta">S3-003 | S3 | Resource: arn:aws:s3:::cloudtrail-logs-bucket</div><div class="finding-desc">S3 bucket &#x27;cloudtrail-logs-bucket&#x27; does not have server-side encryption enabled. Data at rest should be encrypted to protect against unauthorized access.</div>
+<div class="remediation"><div class="remediation-title">Remediation</div>Enable default server-side encryption for &#x27;cloudtrail-logs-bucket&#x27; using SSE-S3 (AES-256) or SSE-KMS for enhanced key management.</div></div>
+<div class="finding" style="border-left-color: #ffcc00; background: #3d3311"><div class="finding-header"><h3>Bucket &#x27;company-public-website&#x27; lacks versioning</h3><span class="severity-badge" style="background: #ffcc00">MEDIUM</span></div><div class="finding-meta">S3-004 | S3 | Resource: arn:aws:s3:::company-public-website</div><div class="finding-desc">S3 bucket &#x27;company-public-website&#x27; does not have versioning enabled. Versioning protects against accidental deletion and overwrites.</div>
+<div class="remediation"><div class="remediation-title">Remediation</div>Enable versioning for &#x27;company-public-website&#x27; to protect against accidental data loss. Consider lifecycle policies to manage version storage costs.</div></div>
+<div class="finding" style="border-left-color: #ffcc00; background: #3d3311"><div class="finding-header"><h3>Bucket &#x27;application-logs&#x27; lacks versioning</h3><span class="severity-badge" style="background: #ffcc00">MEDIUM</span></div><div class="finding-meta">S3-004 | S3 | Resource: arn:aws:s3:::application-logs</div><div class="finding-desc">S3 bucket &#x27;application-logs&#x27; does not have versioning enabled. Versioning protects against accidental deletion and overwrites.</div>
+<div class="remediation"><div class="remediation-title">Remediation</div>Enable versioning for &#x27;application-logs&#x27; to protect against accidental data loss. Consider lifecycle policies to manage version storage costs.</div></div>
+<div class="finding" style="border-left-color: #ffcc00; background: #3d3311"><div class="finding-header"><h3>Security group &#x27;database-sg&#x27; has broad CIDR range</h3><span class="severity-badge" style="background: #ffcc00">MEDIUM</span></div><div class="finding-meta">SG-004 | Security Group | Resource: sg-0a1b2c3d4e5f00003</div><div class="finding-desc">Security group &#x27;database-sg&#x27; (sg-0a1b2c3d4e5f00003) has an inbound rule with CIDR 10.0.0.0/8 (/8) on port(s) 3306-3306. This covers a very large IP range.</div>
+<div class="finding-meta">CIS Controls: <span class="cis-tag">CIS 3.10</span></div>
+<div class="remediation"><div class="remediation-title">Remediation</div>Narrow the CIDR range in &#x27;database-sg&#x27; to the minimum required IP range. Use /24 or smaller subnets where possible.</div></div>
+<div class="finding" style="border-left-color: #ffcc00; background: #3d3311"><div class="finding-header"><h3>Trail &#x27;default-trail&#x27; lacks log file validation</h3><span class="severity-badge" style="background: #ffcc00">MEDIUM</span></div><div class="finding-meta">CT-002 | CloudTrail | Resource: default-trail</div><div class="finding-desc">CloudTrail trail &#x27;default-trail&#x27; does not have log file validation enabled. Without validation, it is not possible to verify log file integrity.</div>
+<div class="finding-meta">CIS Controls: <span class="cis-tag">CIS 2.2</span></div>
+<div class="remediation"><div class="remediation-title">Remediation</div>Enable log file validation for trail &#x27;default-trail&#x27; to ensure integrity of delivered log files using digest files with digital signatures.</div></div>
+<div class="finding" style="border-left-color: #ffcc00; background: #3d3311"><div class="finding-header"><h3>CloudTrail S3 bucket for &#x27;default-trail&#x27; lacks access logging</h3><span class="severity-badge" style="background: #ffcc00">MEDIUM</span></div><div class="finding-meta">CT-003 | CloudTrail | Resource: cloudtrail-logs-bucket</div><div class="finding-desc">The S3 bucket &#x27;cloudtrail-logs-bucket&#x27; used by CloudTrail trail &#x27;default-trail&#x27; does not have access logging enabled. Access logs provide audit trail for the CloudTrail log files themselves.</div>
+<div class="finding-meta">CIS Controls: <span class="cis-tag">CIS 2.6</span></div>
+<div class="remediation"><div class="remediation-title">Remediation</div>Enable server access logging on S3 bucket &#x27;cloudtrail-logs-bucket&#x27; to monitor access to CloudTrail log files.</div></div>
+<div class="finding" style="border-left-color: #ffcc00; background: #3d3311"><div class="finding-header"><h3>Trail &#x27;default-trail&#x27; lacks CloudWatch integration</h3><span class="severity-badge" style="background: #ffcc00">MEDIUM</span></div><div class="finding-meta">CT-004 | CloudTrail | Resource: default-trail</div><div class="finding-desc">CloudTrail trail &#x27;default-trail&#x27; is not integrated with CloudWatch Logs. CloudWatch integration enables real-time monitoring and alerting on API activity.</div>
+<div class="finding-meta">CIS Controls: <span class="cis-tag">CIS 3.1</span> <span class="cis-tag">CIS 3.3</span> <span class="cis-tag">CIS 3.4</span> <span class="cis-tag">CIS 3.5</span></div>
+<div class="remediation"><div class="remediation-title">Remediation</div>Configure CloudWatch Logs integration for trail &#x27;default-trail&#x27; to enable real-time monitoring and create metric filters for security-relevant events.</div></div>
+<div class="finding" style="border-left-color: #ffcc00; background: #3d3311"><div class="finding-header"><h3>Trail &#x27;default-trail&#x27; logs are not encrypted with KMS</h3><span class="severity-badge" style="background: #ffcc00">MEDIUM</span></div><div class="finding-meta">CT-005 | CloudTrail | Resource: default-trail</div><div class="finding-desc">CloudTrail trail &#x27;default-trail&#x27; does not use SSE-KMS encryption. While S3 default encryption may be active, KMS CMK encryption provides additional access controls and audit capabilities.</div>
+<div class="finding-meta">CIS Controls: <span class="cis-tag">CIS 2.7</span></div>
+<div class="remediation"><div class="remediation-title">Remediation</div>Configure SSE-KMS encryption for trail &#x27;default-trail&#x27; using an AWS KMS customer-managed key (CMK) to enhance access control and auditability.</div></div>
+</div>
+<div class="section">
+<h3>LOW (9)</h3>
+<div class="finding" style="border-left-color: #44aaff; background: #11223d"><div class="finding-header"><h3>Policy &#x27;AdminAccess-Wildcard&#x27; attached directly to users</h3><span class="severity-badge" style="background: #44aaff">LOW</span></div><div class="finding-meta">IAM-006 | IAM | Resource: arn:aws:iam::123456789012:policy/AdminAccess-Wildcard</div><div class="finding-desc">Policy &#x27;AdminAccess-Wildcard&#x27; is attached directly to user(s): admin-user. IAM best practices recommend attaching policies to groups or roles instead.</div>
+<div class="finding-meta">CIS Controls: <span class="cis-tag">CIS 1.16</span></div>
+<div class="remediation"><div class="remediation-title">Remediation</div>Create an IAM group with policy &#x27;AdminAccess-Wildcard&#x27; attached and add the users to the group. Remove the direct policy attachment from the users.</div></div>
+<div class="finding" style="border-left-color: #44aaff; background: #11223d"><div class="finding-header"><h3>Policy &#x27;S3-Full-Access-Custom&#x27; attached directly to users</h3><span class="severity-badge" style="background: #44aaff">LOW</span></div><div class="finding-meta">IAM-006 | IAM | Resource: arn:aws:iam::123456789012:policy/S3-Full-Access-Custom</div><div class="finding-desc">Policy &#x27;S3-Full-Access-Custom&#x27; is attached directly to user(s): developer-jane. IAM best practices recommend attaching policies to groups or roles instead.</div>
+<div class="finding-meta">CIS Controls: <span class="cis-tag">CIS 1.16</span></div>
+<div class="remediation"><div class="remediation-title">Remediation</div>Create an IAM group with policy &#x27;S3-Full-Access-Custom&#x27; attached and add the users to the group. Remove the direct policy attachment from the users.</div></div>
+<div class="finding" style="border-left-color: #44aaff; background: #11223d"><div class="finding-header"><h3>Policy &#x27;S3ReadOnly&#x27; attached directly to users</h3><span class="severity-badge" style="background: #44aaff">LOW</span></div><div class="finding-meta">IAM-006 | IAM | Resource: arn:aws:iam::123456789012:policy/S3ReadOnly</div><div class="finding-desc">Policy &#x27;S3ReadOnly&#x27; is attached directly to user(s): old-service-account. IAM best practices recommend attaching policies to groups or roles instead.</div>
+<div class="finding-meta">CIS Controls: <span class="cis-tag">CIS 1.16</span></div>
+<div class="remediation"><div class="remediation-title">Remediation</div>Create an IAM group with policy &#x27;S3ReadOnly&#x27; attached and add the users to the group. Remove the direct policy attachment from the users.</div></div>
+<div class="finding" style="border-left-color: #44aaff; background: #11223d"><div class="finding-header"><h3>Policy &#x27;EC2-Management&#x27; attached directly to users</h3><span class="severity-badge" style="background: #44aaff">LOW</span></div><div class="finding-meta">IAM-006 | IAM | Resource: arn:aws:iam::123456789012:policy/EC2-Management</div><div class="finding-desc">Policy &#x27;EC2-Management&#x27; is attached directly to user(s): developer-jane. IAM best practices recommend attaching policies to groups or roles instead.</div>
+<div class="finding-meta">CIS Controls: <span class="cis-tag">CIS 1.16</span></div>
+<div class="remediation"><div class="remediation-title">Remediation</div>Create an IAM group with policy &#x27;EC2-Management&#x27; attached and add the users to the group. Remove the direct policy attachment from the users.</div></div>
+<div class="finding" style="border-left-color: #44aaff; background: #11223d"><div class="finding-header"><h3>Bucket &#x27;company-public-website&#x27; lacks access logging</h3><span class="severity-badge" style="background: #44aaff">LOW</span></div><div class="finding-meta">S3-005 | S3 | Resource: arn:aws:s3:::company-public-website</div><div class="finding-desc">S3 bucket &#x27;company-public-website&#x27; does not have server access logging enabled. Access logs provide detailed records for security and audit purposes.</div>
+<div class="finding-meta">CIS Controls: <span class="cis-tag">CIS 2.6</span></div>
+<div class="remediation"><div class="remediation-title">Remediation</div>Enable server access logging for &#x27;company-public-website&#x27; and configure a target bucket for log delivery.</div></div>
+<div class="finding" style="border-left-color: #44aaff; background: #11223d"><div class="finding-header"><h3>Bucket &#x27;customer-data-backup&#x27; lacks access logging</h3><span class="severity-badge" style="background: #44aaff">LOW</span></div><div class="finding-meta">S3-005 | S3 | Resource: arn:aws:s3:::customer-data-backup</div><div class="finding-desc">S3 bucket &#x27;customer-data-backup&#x27; does not have server access logging enabled. Access logs provide detailed records for security and audit purposes.</div>
+<div class="finding-meta">CIS Controls: <span class="cis-tag">CIS 2.6</span></div>
+<div class="remediation"><div class="remediation-title">Remediation</div>Enable server access logging for &#x27;customer-data-backup&#x27; and configure a target bucket for log delivery.</div></div>
+<div class="finding" style="border-left-color: #44aaff; background: #11223d"><div class="finding-header"><h3>Bucket &#x27;application-logs&#x27; lacks access logging</h3><span class="severity-badge" style="background: #44aaff">LOW</span></div><div class="finding-meta">S3-005 | S3 | Resource: arn:aws:s3:::application-logs</div><div class="finding-desc">S3 bucket &#x27;application-logs&#x27; does not have server access logging enabled. Access logs provide detailed records for security and audit purposes.</div>
+<div class="finding-meta">CIS Controls: <span class="cis-tag">CIS 2.6</span></div>
+<div class="remediation"><div class="remediation-title">Remediation</div>Enable server access logging for &#x27;application-logs&#x27; and configure a target bucket for log delivery.</div></div>
+<div class="finding" style="border-left-color: #44aaff; background: #11223d"><div class="finding-header"><h3>Bucket &#x27;cloudtrail-logs-bucket&#x27; lacks access logging</h3><span class="severity-badge" style="background: #44aaff">LOW</span></div><div class="finding-meta">S3-005 | S3 | Resource: arn:aws:s3:::cloudtrail-logs-bucket</div><div class="finding-desc">S3 bucket &#x27;cloudtrail-logs-bucket&#x27; does not have server access logging enabled. Access logs provide detailed records for security and audit purposes.</div>
+<div class="finding-meta">CIS Controls: <span class="cis-tag">CIS 2.6</span></div>
+<div class="remediation"><div class="remediation-title">Remediation</div>Enable server access logging for &#x27;cloudtrail-logs-bucket&#x27; and configure a target bucket for log delivery.</div></div>
+<div class="finding" style="border-left-color: #44aaff; background: #11223d"><div class="finding-header"><h3>Security group &#x27;old-test-sg&#x27; is unused</h3><span class="severity-badge" style="background: #44aaff">LOW</span></div><div class="finding-meta">SG-005 | Security Group | Resource: sg-0a1b2c3d4e5f00004</div><div class="finding-desc">Security group &#x27;old-test-sg&#x27; (sg-0a1b2c3d4e5f00004) is not attached to any instances. Unused security groups increase the attack surface and should be reviewed.</div>
+<div class="remediation"><div class="remediation-title">Remediation</div>Review security group &#x27;old-test-sg&#x27; and delete it if no longer needed. Unused security groups may indicate stale infrastructure.</div></div>
+</div>
+<h2>CIS AWS Foundations Benchmark v1.5 Mapping</h2>
+<table>
+<tr><th>Control</th><th>Title</th><th>Section</th><th>Level</th><th>Status</th></tr>
+<tr><td>1.10</td><td>Ensure multi-factor authentication (MFA) is enabled for all IAM users that have a console password</td><td>Identity and Access Management</td><td>L1</td><td class="fail">FAIL</td></tr>
+<tr><td>1.16</td><td>Ensure IAM policies are attached only to groups or roles</td><td>Identity and Access Management</td><td>L1</td><td class="fail">FAIL</td></tr>
+<tr><td>1.4</td><td>Ensure no &#x27;root&#x27; user account access key exists</td><td>Identity and Access Management</td><td>L1</td><td class="fail">FAIL</td></tr>
+<tr><td>1.5</td><td>Ensure MFA is enabled for the &#x27;root&#x27; user account</td><td>Identity and Access Management</td><td>L1</td><td class="fail">FAIL</td></tr>
+<tr><td>2.2</td><td>Ensure CloudTrail log file validation is enabled</td><td>Logging</td><td>L2</td><td class="fail">FAIL</td></tr>
+<tr><td>2.6</td><td>Ensure S3 bucket access logging is enabled on the CloudTrail S3 bucket</td><td>Logging</td><td>L1</td><td class="fail">FAIL</td></tr>
+<tr><td>2.7</td><td>Ensure CloudTrail logs are encrypted at rest using KMS CMKs</td><td>Logging</td><td>L2</td><td class="fail">FAIL</td></tr>
+<tr><td>3.1</td><td>Ensure a log metric filter and alarm exist for unauthorized API calls</td><td>Monitoring</td><td>L1</td><td class="fail">FAIL</td></tr>
+<tr><td>3.10</td><td>Ensure a log metric filter and alarm exist for security group changes</td><td>Monitoring</td><td>L2</td><td class="fail">FAIL</td></tr>
+<tr><td>3.3</td><td>Ensure a log metric filter and alarm exist for usage of &#x27;root&#x27; account</td><td>Monitoring</td><td>L1</td><td class="fail">FAIL</td></tr>
+<tr><td>3.4</td><td>Ensure a log metric filter and alarm exist for IAM policy changes</td><td>Monitoring</td><td>L1</td><td class="fail">FAIL</td></tr>
+<tr><td>3.5</td><td>Ensure a log metric filter and alarm exist for CloudTrail configuration changes</td><td>Monitoring</td><td>L1</td><td class="fail">FAIL</td></tr>
+<tr><td>3.8</td><td>Ensure a log metric filter and alarm exist for S3 bucket policy changes</td><td>Monitoring</td><td>L1</td><td class="fail">FAIL</td></tr>
+<tr><td>4.1</td><td>Ensure no security groups allow ingress from 0.0.0.0/0 to port 22</td><td>Networking</td><td>L1</td><td class="fail">FAIL</td></tr>
+<tr><td>4.2</td><td>Ensure no security groups allow ingress from 0.0.0.0/0 to port 3389</td><td>Networking</td><td>L1</td><td class="fail">FAIL</td></tr>
+<tr><td>2.1</td><td>Ensure CloudTrail is enabled in all regions</td><td>Logging</td><td>L1</td><td class="pass">PASS</td></tr>
+<tr><td>3.14</td><td>Ensure a log metric filter and alarm exist for VPC changes</td><td>Monitoring</td><td>L1</td><td class="pass">PASS</td></tr>
+</table>
+<h2>Audit Module Details</h2>
+<table>
+<tr><th>Module</th><th>Category</th><th>Checks</th><th>Passed</th><th>Findings</th><th>Duration</th></tr>
+<tr><td>IAM Auditor</td><td>IAM</td><td>7</td><td>0</td><td>11</td><td>0.000s</td></tr>
+<tr><td>S3 Auditor</td><td>S3</td><td>5</td><td>0</td><td>11</td><td>0.000s</td></tr>
+<tr><td>Security Group Auditor</td><td>Security Group</td><td>5</td><td>0</td><td>11</td><td>0.000s</td></tr>
+<tr><td>CloudTrail Auditor</td><td>CloudTrail</td><td>6</td><td>2</td><td>4</td><td>0.000s</td></tr>
+</table>
+<div class="footer">
+<p>Generated by Cloud Audit Toolkit v1.0.0</p>
+<p>This report contains synthetic/mock data for demonstration purposes.</p>
+</div>
+</body>
+</html>
