@@ -1,5 +1,7 @@
 # Cloud Audit Toolkit
 
+[![CI](https://github.com/rumaiiis/cloud-audit-toolkit/actions/workflows/ci.yml/badge.svg)](https://github.com/rumaiiis/cloud-audit-toolkit/actions/workflows/ci.yml)
+
 AWS read-only security audit tool with CIS Benchmark mapping, IAM analysis, S3 bucket checks, security group review, and CloudTrail verification. Works in offline/mock mode with synthetic data for demo purposes -- no real AWS account needed.
 
 ## Architecture
