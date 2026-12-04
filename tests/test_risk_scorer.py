@@ -1,6 +1,6 @@
 """Tests for risk scoring engine."""
 
-from cloud_audit.models import AuditSummary, Category, Finding, Severity
+from cloud_audit.models import AuditCategory, AuditResult, AuditSummary, Finding, Severity
 from cloud_audit.risk_scorer import (
     ResourceRisk,
     RiskReport,
@@ -16,7 +16,7 @@ def _make_finding(
     severity=Severity.HIGH,
     resource="sg-12345",
     title="Unrestricted SSH access",
-    category=Category.NETWORK,
+    category=AuditCategory.SECURITY_GROUP,
 ):
     return Finding(
         finding_id=finding_id,
@@ -30,8 +30,9 @@ def _make_finding(
 
 
 def _make_summary(findings):
+    result = AuditResult(module_name="test", category=AuditCategory.GENERAL, findings=findings)
     summary = AuditSummary(account_id="123456789012", region="us-east-1")
-    summary.all_findings = findings
+    summary.results.append(result)
     return summary
 
 
