@@ -30,6 +30,15 @@ def create_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="cloud-audit",
         description="Cloud Audit Toolkit -- AWS security audit with CIS Benchmark mapping",
+        epilog=(
+            "examples:\n"
+            "  cloud-audit audit                   Run full audit (mock mode)\n"
+            "  cloud-audit audit --format all       HTML + JSON + CSV output\n"
+            "  cloud-audit iam                      IAM checks only\n"
+            "  cloud-audit sg                       Security group checks only\n"
+            "  cloud-audit audit --output-dir ./out Save reports to ./out/\n"
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument(
         "--version",
