@@ -89,6 +89,114 @@ def service_bar_svg(
     return "\n".join(lines)
 
 
+def compliance_multi_gauge_svg(
+    data: list[tuple[str, int, int]],
+    gauge_size: int = 140,
+) -> str:
+    """Side-by-side compliance gauges for multiple frameworks.
+
+    data: list of (framework_name, passing, total)
+    """
+    if not data:
+        return ""
+
+    gap = 24
+    total_width = len(data) * gauge_size + (len(data) - 1) * gap
+    h = int(gauge_size * 0.85)
+
+    lines = [f'<svg width="{total_width}" height="{h}" xmlns="http://www.w3.org/2000/svg">']
+
+    fw_colors = {"CIS": "#58a6ff", "NIST": "#a371f7", "ISO27001": "#3fb950"}
+
+    for i, (name, passed, total) in enumerate(data):
+        x_offset = i * (gauge_size + gap)
+        pct = (passed / total * 100) if total > 0 else 0
+        cx = gauge_size / 2
+        cy = gauge_size * 0.55
+        r = gauge_size * 0.36
+
+        base_color = fw_colors.get(name, "#58a6ff")
+
+        if pct >= 80:
+            arc_color = "#3fb950"
+        elif pct >= 60:
+            arc_color = "#d29922"
+        elif pct >= 40:
+            arc_color = "#ff8800"
+        else:
+            arc_color = "#ff4444"
+
+        arc_length = math.pi * r
+        filled = (pct / 100) * arc_length
+        empty = arc_length - filled
+
+        lines.append(f'<g transform="translate({x_offset}, 0)">')
+        lines.append(
+            f'<path d="M {cx - r} {cy} A {r} {r} 0 1 1 {cx + r} {cy}" '
+            f'fill="none" stroke="#21262d" stroke-width="12" stroke-linecap="round" />'
+        )
+        lines.append(
+            f'<path d="M {cx - r} {cy} A {r} {r} 0 1 1 {cx + r} {cy}" '
+            f'fill="none" stroke="{arc_color}" stroke-width="12" stroke-linecap="round" '
+            f'stroke-dasharray="{filled:.1f} {empty:.1f}" />'
+        )
+        lines.append(
+            f'<text x="{cx}" y="{cy - 6}" text-anchor="middle" fill="{arc_color}" '
+            f'font-size="22" font-weight="bold">{pct:.0f}%</text>'
+        )
+        lines.append(
+            f'<text x="{cx}" y="{cy + 10}" text-anchor="middle" fill="#8b949e" '
+            f'font-size="9">{name}</text>'
+        )
+        lines.append(
+            f'<text x="{cx}" y="{cy + 22}" text-anchor="middle" fill="#666" '
+            f'font-size="8">{passed}/{total} controls</text>'
+        )
+        lines.append('</g>')
+
+    lines.append("</svg>")
+    return "\n".join(lines)
+
+
+def trend_sparkline_svg(
+    values: list[int],
+    width: int = 300,
+    height: int = 60,
+    color: str = "#58a6ff",
+) -> str:
+    """Small sparkline chart for trending data."""
+    if len(values) < 2:
+        return ""
+
+    max_val = max(values) or 1
+    min_val = min(values)
+    val_range = max_val - min_val or 1
+
+    padding = 4
+    chart_w = width - 2 * padding
+    chart_h = height - 2 * padding
+
+    points = []
+    for i, v in enumerate(values):
+        x = padding + (i / (len(values) - 1)) * chart_w
+        y = padding + chart_h - ((v - min_val) / val_range) * chart_h
+        points.append(f"{x:.1f},{y:.1f}")
+
+    polyline = " ".join(points)
+    fill_points = f"{padding},{padding + chart_h} " + polyline + f" {padding + chart_w},{padding + chart_h}"
+
+    lines = [
+        f'<svg width="{width}" height="{height}" xmlns="http://www.w3.org/2000/svg">',
+        f'<polyline points="{fill_points}" fill="{color}" fill-opacity="0.1" stroke="none" />',
+        f'<polyline points="{polyline}" fill="none" stroke="{color}" stroke-width="1.5" '
+        f'stroke-linecap="round" stroke-linejoin="round" />',
+        f'<circle cx="{points[-1].split(",")[0]}" cy="{points[-1].split(",")[1]}" '
+        f'r="3" fill="{color}" />',
+        "</svg>",
+    ]
+    return "\n".join(lines)
+
+
 def severity_pie_svg(
     segments: list[tuple[str, int, str]],
     size: int = 150,

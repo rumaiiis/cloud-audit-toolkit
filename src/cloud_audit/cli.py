@@ -10,6 +10,7 @@ from pathlib import Path
 from cloud_audit import __version__
 from cloud_audit.cis_mapper import CISMapper
 from cloud_audit.cloudtrail_auditor import CloudTrailAuditor
+from cloud_audit.compliance import get_all_frameworks, map_compliance
 from cloud_audit.exporter import AuditExporter
 from cloud_audit.iam_auditor import IAMAuditor
 from cloud_audit.mock_data import (
@@ -20,23 +21,33 @@ from cloud_audit.mock_data import (
     get_mock_security_groups,
 )
 from cloud_audit.models import AuditResult, AuditSummary, Severity
+from cloud_audit.remediation import export_remediation_scripts, generate_all_scripts
 from cloud_audit.reporter import generate_html_report
 from cloud_audit.s3_auditor import S3Auditor
 from cloud_audit.sg_auditor import SGAuditor
+from cloud_audit.trending import (
+    diff_runs,
+    get_latest_two_runs,
+    get_run_findings,
+    get_trend_data,
+    save_audit_run,
+)
 
 
 def create_parser() -> argparse.ArgumentParser:
-    """Create the argument parser with subcommands."""
     parser = argparse.ArgumentParser(
         prog="cloud-audit",
         description="Cloud Audit Toolkit -- AWS security audit with CIS Benchmark mapping",
         epilog=(
             "examples:\n"
-            "  cloud-audit audit                   Run full audit (mock mode)\n"
-            "  cloud-audit audit --format all       HTML + JSON + CSV output\n"
-            "  cloud-audit iam                      IAM checks only\n"
-            "  cloud-audit sg                       Security group checks only\n"
-            "  cloud-audit audit --output-dir ./out Save reports to ./out/\n"
+            "  cloud-audit audit                        Run full audit (mock mode)\n"
+            "  cloud-audit audit --format all            HTML + JSON + CSV output\n"
+            "  cloud-audit audit --compliance CIS,NIST   Map to compliance frameworks\n"
+            "  cloud-audit audit --remediation            Generate fix scripts\n"
+            "  cloud-audit diff                          Compare last two audit runs\n"
+            "  cloud-audit trend                         Show severity trend history\n"
+            "  cloud-audit iam                           IAM checks only\n"
+            "  cloud-audit sg                            Security group checks only\n"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
@@ -57,6 +68,12 @@ def create_parser() -> argparse.ArgumentParser:
         default=".",
         help="Output directory for reports (default: current directory)",
     )
+    parser.add_argument(
+        "--db",
+        type=str,
+        default="audit_history.db",
+        help="SQLite database path for trending data",
+    )
 
     subparsers = parser.add_subparsers(dest="command", help="Available commands")
 
@@ -67,6 +84,23 @@ def create_parser() -> argparse.ArgumentParser:
         choices=["html", "json", "csv", "all"],
         default="html",
         help="Output format (default: html)",
+    )
+    audit_parser.add_argument(
+        "--compliance",
+        type=str,
+        default=None,
+        help="Compliance frameworks to map (comma-separated: CIS,NIST,ISO27001)",
+    )
+    audit_parser.add_argument(
+        "--remediation",
+        action="store_true",
+        help="Generate remediation scripts alongside report",
+    )
+    audit_parser.add_argument(
+        "--save-trend",
+        action="store_true",
+        default=True,
+        help="Save results to trending database (default: enabled)",
     )
 
     # iam -- IAM checks only
@@ -81,6 +115,30 @@ def create_parser() -> argparse.ArgumentParser:
     # cloudtrail -- CloudTrail checks only
     subparsers.add_parser("cloudtrail", help="Run CloudTrail checks")
 
+    # diff -- compare two audit runs
+    diff_parser = subparsers.add_parser("diff", help="Compare last two audit snapshots")
+    diff_parser.add_argument(
+        "--run-a",
+        type=int,
+        default=None,
+        help="First run ID (default: second-latest)",
+    )
+    diff_parser.add_argument(
+        "--run-b",
+        type=int,
+        default=None,
+        help="Second run ID (default: latest)",
+    )
+
+    # trend -- show severity trending
+    trend_parser = subparsers.add_parser("trend", help="Show severity trend over time")
+    trend_parser.add_argument(
+        "--limit",
+        type=int,
+        default=20,
+        help="Number of recent runs to display (default: 20)",
+    )
+
     # report -- generate report from previous audit
     report_parser = subparsers.add_parser("report", help="Generate audit report")
     report_parser.add_argument(
@@ -94,7 +152,6 @@ def create_parser() -> argparse.ArgumentParser:
 
 
 def run_iam_audit(mock: bool = True) -> AuditResult:
-    """Run IAM audit checks."""
     if not mock:
         print("[!] Live mode requires boto3 and AWS credentials.")
         print("[*] Falling back to mock mode.")
@@ -106,7 +163,6 @@ def run_iam_audit(mock: bool = True) -> AuditResult:
 
 
 def run_s3_audit(mock: bool = True) -> AuditResult:
-    """Run S3 audit checks."""
     if not mock:
         print("[!] Live mode requires boto3 and AWS credentials.")
         print("[*] Falling back to mock mode.")
@@ -117,7 +173,6 @@ def run_s3_audit(mock: bool = True) -> AuditResult:
 
 
 def run_sg_audit(mock: bool = True) -> AuditResult:
-    """Run security group audit checks."""
     if not mock:
         print("[!] Live mode requires boto3 and AWS credentials.")
         print("[*] Falling back to mock mode.")
@@ -128,7 +183,6 @@ def run_sg_audit(mock: bool = True) -> AuditResult:
 
 
 def run_cloudtrail_audit(mock: bool = True) -> AuditResult:
-    """Run CloudTrail audit checks."""
     if not mock:
         print("[!] Live mode requires boto3 and AWS credentials.")
         print("[*] Falling back to mock mode.")
@@ -139,7 +193,6 @@ def run_cloudtrail_audit(mock: bool = True) -> AuditResult:
 
 
 def run_full_audit(mock: bool = True) -> AuditSummary:
-    """Run all audit modules and return a summary."""
     summary = AuditSummary(
         start_time=datetime.utcnow(),
         mock_mode=mock,
@@ -149,7 +202,6 @@ def run_full_audit(mock: bool = True) -> AuditSummary:
     print(f"[*] Mode: {'Mock/Demo' if mock else 'Live'}")
     print()
 
-    # Run all audit modules
     modules = [
         ("IAM", run_iam_audit),
         ("S3", run_s3_audit),
@@ -167,7 +219,6 @@ def run_full_audit(mock: bool = True) -> AuditSummary:
             f"Findings: {len(result.findings)}"
         )
 
-    # Map CIS controls
     mapper = CISMapper()
     mapper.enrich_findings(summary)
 
@@ -180,7 +231,6 @@ def run_full_audit(mock: bool = True) -> AuditSummary:
 
 
 def print_summary(summary: AuditSummary) -> None:
-    """Print a text summary of the audit."""
     print("=" * 60)
     print("  AUDIT SUMMARY")
     print("=" * 60)
@@ -197,11 +247,36 @@ def print_summary(summary: AuditSummary) -> None:
     print("=" * 60)
 
 
-def print_findings(result: AuditResult) -> None:
-    """Print findings from a single audit module."""
-    mapper = CISMapper()
+def print_compliance_results(
+    summary: AuditSummary,
+    frameworks: list[str],
+) -> None:
+    results = map_compliance(summary, frameworks)
 
-    # Create a temporary summary to map CIS controls
+    print()
+    print("=" * 60)
+    print("  COMPLIANCE MAPPING")
+    print("=" * 60)
+
+    for fw, cr in results.items():
+        print(f"\n  {fw} -- Score: {cr.score:.1f}%")
+        print(f"    Passing: {cr.passing_controls} | Failing: {cr.failing_controls} | Not Assessed: {cr.not_assessed}")
+
+        if cr.failing_controls > 0:
+            from cloud_audit.compliance import FRAMEWORK_CONTROLS
+            controls = {c.control_id: c for c in FRAMEWORK_CONTROLS.get(fw, [])}
+            print(f"    Failing controls:")
+            for ctrl_id, status in cr.control_results.items():
+                if status == "FAIL":
+                    ctrl = controls.get(ctrl_id)
+                    title = ctrl.title if ctrl else "Unknown"
+                    print(f"      {ctrl_id}: {title}")
+
+    print("=" * 60)
+
+
+def print_findings(result: AuditResult) -> None:
+    mapper = CISMapper()
     temp_summary = AuditSummary(results=[result])
     mapper.enrich_findings(temp_summary)
 
@@ -227,12 +302,95 @@ def print_findings(result: AuditResult) -> None:
         print()
 
 
+def handle_diff(args) -> None:
+    run_a_id = args.run_a
+    run_b_id = args.run_b
+
+    if run_a_id is None or run_b_id is None:
+        latest, prev = get_latest_two_runs(args.db)
+        if latest is None:
+            print("[!] No audit runs found. Run 'cloud-audit audit' first.")
+            return
+        if prev is None:
+            print("[!] Need at least 2 audit runs to diff. Run another audit.")
+            return
+        if run_b_id is None:
+            run_b_id = latest
+        if run_a_id is None:
+            run_a_id = prev
+
+    findings_a = get_run_findings(run_a_id, args.db)
+    findings_b = get_run_findings(run_b_id, args.db)
+
+    if not findings_a and not findings_b:
+        print("[!] Could not load findings for the specified runs.")
+        return
+
+    result = diff_runs(findings_a, findings_b)
+
+    print("=" * 60)
+    print(f"  AUDIT DIFF: Run #{run_a_id} -> Run #{run_b_id}")
+    print("=" * 60)
+    print(f"  New findings:        {result['summary']['new_count']}")
+    print(f"  Resolved findings:   {result['summary']['resolved_count']}")
+    print(f"  Persistent findings: {result['summary']['persistent_count']}")
+    print(f"  Net change:          {result['summary']['net_change']:+d}")
+    print()
+
+    if result["new"]:
+        print("  NEW:")
+        for f in result["new"]:
+            print(f"    [{f['severity']}] {f['title']}")
+            print(f"      Resource: {f['resource']}")
+
+    if result["resolved"]:
+        print("\n  RESOLVED:")
+        for f in result["resolved"]:
+            print(f"    [{f['severity']}] {f['title']}")
+
+    print("=" * 60)
+
+
+def handle_trend(args) -> None:
+    data = get_trend_data(args.db, limit=args.limit)
+    if not data:
+        print("[!] No trending data. Run 'cloud-audit audit' to build history.")
+        return
+
+    print("=" * 70)
+    print("  SEVERITY TREND")
+    print("=" * 70)
+    print(f"  {'Date':20s} {'Total':>6s} {'Crit':>6s} {'High':>6s} {'Med':>6s} {'Low':>6s} {'Info':>6s}")
+    print("  " + "-" * 62)
+
+    for row in data:
+        date_str = row["run_time"][:16].replace("T", " ")
+        print(
+            f"  {date_str:20s} "
+            f"{row['total_findings']:6d} "
+            f"{row['critical']:6d} "
+            f"{row['high']:6d} "
+            f"{row['medium']:6d} "
+            f"{row['low']:6d} "
+            f"{row['info']:6d}"
+        )
+
+    print("=" * 70)
+
+    if len(data) >= 2:
+        first = data[0]
+        last = data[-1]
+        delta = last["total_findings"] - first["total_findings"]
+        direction = "increased" if delta > 0 else "decreased" if delta < 0 else "unchanged"
+        print(f"\n  Trend: {direction} by {abs(delta)} findings over {len(data)} runs")
+
+
 def export_results(
     summary: AuditSummary,
     output_format: str,
     output_dir: str,
+    compliance_frameworks: list[str] | None = None,
 ) -> None:
-    """Export audit results in the specified format."""
     output_path = Path(output_dir)
     output_path.mkdir(parents=True, exist_ok=True)
 
@@ -240,7 +398,7 @@ def export_results(
 
     if output_format in ("html", "all"):
         html_file = output_path / "audit-report.html"
-        html_content = generate_html_report(summary)
+        html_content = generate_html_report(summary, compliance_frameworks=compliance_frameworks)
         html_file.write_text(html_content, encoding="utf-8")
         print(f"[+] HTML report: {html_file}")
 
@@ -256,7 +414,6 @@ def export_results(
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Main entry point for the CLI."""
     parser = create_parser()
     args = parser.parse_args(argv)
 
@@ -268,7 +425,29 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "audit":
         summary = run_full_audit(mock=mock)
-        export_results(summary, args.format, args.output_dir)
+
+        compliance_frameworks = None
+        if args.compliance:
+            compliance_frameworks = [f.strip() for f in args.compliance.split(",")]
+            print_compliance_results(summary, compliance_frameworks)
+
+        export_results(summary, args.format, args.output_dir, compliance_frameworks)
+
+        if args.remediation:
+            rem_path = Path(args.output_dir) / "remediation.sh"
+            export_remediation_scripts(summary, str(rem_path))
+            scripts = generate_all_scripts(summary)
+            print(f"[+] Remediation scripts ({len(scripts)} fixes): {rem_path}")
+
+        if args.save_trend:
+            run_id = save_audit_run(summary, args.db)
+            print(f"[+] Saved to trending database (run #{run_id})")
+
+    elif args.command == "diff":
+        handle_diff(args)
+
+    elif args.command == "trend":
+        handle_trend(args)
 
     elif args.command == "iam":
         result = run_iam_audit(mock=mock)

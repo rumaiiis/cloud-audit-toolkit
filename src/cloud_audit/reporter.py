@@ -32,7 +32,10 @@ def _esc(text: str) -> str:
     return html.escape(str(text))
 
 
-def generate_html_report(summary: AuditSummary) -> str:
+def generate_html_report(
+    summary: AuditSummary,
+    compliance_frameworks: list[str] | None = None,
+) -> str:
     """Generate a dark-themed HTML report from audit summary."""
     mapper = CISMapper()
     failing_controls = mapper.get_failing_controls(summary)
@@ -49,10 +52,16 @@ def generate_html_report(summary: AuditSummary) -> str:
         _build_summary_cards(severity_counts, summary),
         _build_findings_section(summary),
         _build_cis_section(failing_controls, passing_controls),
+    ]
+
+    if compliance_frameworks:
+        sections.append(_build_compliance_section(summary, compliance_frameworks))
+
+    sections.extend([
         _build_audit_details(summary),
         _build_footer(),
         _build_body_close(),
-    ]
+    ])
 
     return "\n".join(sections)
 
@@ -385,6 +394,47 @@ def _build_audit_details(summary: AuditSummary) -> str:
         )
 
     parts.append("</table>")
+    return "\n".join(parts)
+
+
+def _build_compliance_section(
+    summary: AuditSummary,
+    frameworks: list[str],
+) -> str:
+    from cloud_audit.charts import compliance_multi_gauge_svg
+    from cloud_audit.compliance import FRAMEWORK_CONTROLS, map_compliance
+
+    results = map_compliance(summary, frameworks)
+    parts = ['<h2>Compliance Framework Mapping</h2>']
+
+    gauge_data = []
+    for fw, cr in results.items():
+        gauge_data.append((fw, cr.passing_controls, cr.passing_controls + cr.failing_controls))
+
+    if gauge_data:
+        parts.append(
+            '<div style="background:#161b22;border:1px solid #30363d;border-radius:8px;'
+            'padding:16px;margin:16px 0;text-align:center">'
+        )
+        parts.append(compliance_multi_gauge_svg(gauge_data))
+        parts.append('</div>')
+
+    for fw, cr in results.items():
+        controls = {c.control_id: c for c in FRAMEWORK_CONTROLS.get(fw, [])}
+        parts.append(f'<h3>{_esc(fw)} -- Score: {cr.score:.1f}%</h3>')
+        parts.append('<table>')
+        parts.append('<tr><th>Control</th><th>Title</th><th>Status</th></tr>')
+        for ctrl_id, status in sorted(cr.control_results.items()):
+            ctrl = controls.get(ctrl_id)
+            title = ctrl.title if ctrl else "Unknown"
+            css = "pass" if status == "PASS" else "fail" if status == "FAIL" else ""
+            display = status.replace("_", " ")
+            parts.append(
+                f'<tr><td>{_esc(ctrl_id)}</td><td>{_esc(title)}</td>'
+                f'<td class="{css}">{display}</td></tr>'
+            )
+        parts.append('</table>')
+
     return "\n".join(parts)
 
 
