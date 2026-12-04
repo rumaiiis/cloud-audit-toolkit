@@ -92,3 +92,10 @@ Mock mode only right now. Live AWS scanning (via boto3) is stubbed but not wired
 ## License
 
 MIT
+
+## Docker
+
+```bash
+docker build -t rumaiiis/cloud-audit-toolkit .
+docker run --rm rumaiiis/cloud-audit-toolkit --help
+```
