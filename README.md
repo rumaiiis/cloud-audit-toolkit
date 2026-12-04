@@ -23,6 +23,41 @@ cloud-audit audit --format all       # HTML + JSON + CSV
 
 Each finding maps to the relevant CIS AWS Foundations Benchmark v1.5 control (1.4, 1.5, 2.1, 4.1, etc.) and comes with a severity level and remediation guidance.
 
+## Sample output
+
+```text
+$ cloud-audit audit
+[+] Running audit in mock mode (synthetic AWS environment)
+[+] Scanning 4 domains: IAM, S3, Security Groups, CloudTrail
+
+    IAM Audit:
+    [!] CRITICAL  Root account has active access keys        CIS 1.4
+    [!] HIGH      Root account MFA not enabled               CIS 1.5
+    [!] HIGH      3 users with admin access, no MFA          CIS 1.2
+    [!] MEDIUM    2 policies with wildcard *:* actions       CIS 1.22
+    [-] LOW       5 access keys older than 90 days           CIS 1.3
+
+    S3 Audit:
+    [!] CRITICAL  1 bucket publicly readable (data-exports)  CIS 2.1.1
+    [!] HIGH      3 buckets missing server-side encryption   CIS 2.1.2
+    [!] MEDIUM    4 buckets without versioning               CIS 2.1.3
+
+    Security Groups:
+    [!] HIGH      SSH (22) open to 0.0.0.0/0 on sg-0a1b2c   CIS 4.1
+    [!] HIGH      RDP (3389) open to 0.0.0.0/0 on sg-3d4e5f CIS 4.2
+
+    CloudTrail:
+    [!] MEDIUM    Trail not multi-region                     CIS 3.1
+    [!] MEDIUM    Log validation disabled                    CIS 3.2
+
+[*] Summary: 4 critical, 5 high, 4 medium, 1 low
+[*] CIS coverage: 14/40 controls checked
+
+[*] HTML report -> output/audit_report.html
+```
+
+HTML report includes finding breakdown by severity, CIS control mapping, remediation steps, and risk score gauge.
+
 ## Mock mode
 
 Runs by default. Built-in synthetic data simulates a typical AWS environment with common misconfigs baked in. Good for demos, training, and CI. No credentials or boto3 needed.
