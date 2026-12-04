@@ -5,6 +5,7 @@ from __future__ import annotations
 import html
 from datetime import datetime
 
+from cloud_audit.charts import cis_gauge_svg, service_bar_svg, severity_pie_svg
 from cloud_audit.cis_mapper import CISMapper
 from cloud_audit.models import AuditSummary, Finding, Severity
 
@@ -230,6 +231,47 @@ def _build_summary_cards(
     )
 
     cards.append("</div>")
+
+    # Build charts
+    gauge = cis_gauge_svg(summary.total_passed, summary.total_checks)
+
+    sev_pie = severity_pie_svg([
+        ("Critical", severity_counts.get(Severity.CRITICAL, 0), "#ff4444"),
+        ("High", severity_counts.get(Severity.HIGH, 0), "#ff8800"),
+        ("Medium", severity_counts.get(Severity.MEDIUM, 0), "#ffcc00"),
+        ("Low", severity_counts.get(Severity.LOW, 0), "#44aaff"),
+        ("Info", severity_counts.get(Severity.INFO, 0), "#888888"),
+    ])
+
+    svc_counts: dict[str, int] = {}
+    svc_colors = {
+        "IAM": "#58a6ff", "S3": "#3fb950",
+        "Security Groups": "#d29922", "CloudTrail": "#a371f7",
+    }
+    for result in summary.results:
+        label = result.category.value if hasattr(result.category, "value") else str(result.category)
+        svc_counts[label] = svc_counts.get(label, 0) + len(result.findings)
+    svc_bars = service_bar_svg([
+        (svc, count, svc_colors.get(svc, "#888"))
+        for svc, count in sorted(svc_counts.items(), key=lambda x: -x[1])
+    ])
+
+    cards.append(f"""
+<div style="display:flex;gap:16px;flex-wrap:wrap;margin:20px 0;align-items:flex-start">
+    <div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;text-align:center">
+        <div style="color:#8b949e;font-size:0.75rem;text-transform:uppercase;margin-bottom:8px">CIS Compliance Score</div>
+        {gauge}
+    </div>
+    <div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;text-align:center">
+        <div style="color:#8b949e;font-size:0.75rem;text-transform:uppercase;margin-bottom:8px">Severity Distribution</div>
+        {sev_pie}
+    </div>
+    <div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px">
+        <div style="color:#8b949e;font-size:0.75rem;text-transform:uppercase;margin-bottom:8px">Findings by Service</div>
+        {svc_bars}
+    </div>
+</div>""")
+
     return "\n".join(cards)
 
 
