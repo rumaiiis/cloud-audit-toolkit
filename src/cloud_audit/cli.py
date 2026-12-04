@@ -25,6 +25,12 @@ from cloud_audit.remediation import export_remediation_scripts, generate_all_scr
 from cloud_audit.reporter import generate_html_report
 from cloud_audit.s3_auditor import S3Auditor
 from cloud_audit.sg_auditor import SGAuditor
+from cloud_audit.drift import (
+    detect_drift,
+    format_drift_report,
+    load_baseline,
+    save_baseline,
+)
 from cloud_audit.trending import (
     diff_runs,
     get_latest_two_runs,
@@ -146,6 +152,30 @@ def create_parser() -> argparse.ArgumentParser:
         choices=["html", "json", "csv", "all"],
         default="html",
         help="Report format (default: html)",
+    )
+
+    # baseline -- save current state as drift baseline
+    baseline_parser = subparsers.add_parser("baseline", help="Save current audit as drift baseline")
+    baseline_parser.add_argument(
+        "--file",
+        type=str,
+        default="baseline.json",
+        help="Baseline output file (default: baseline.json)",
+    )
+
+    # drift -- compare current state against baseline
+    drift_parser = subparsers.add_parser("drift", help="Detect config drift against baseline")
+    drift_parser.add_argument(
+        "--baseline",
+        type=str,
+        default="baseline.json",
+        help="Baseline file to compare against (default: baseline.json)",
+    )
+    drift_parser.add_argument(
+        "--format",
+        choices=["text", "json"],
+        default="text",
+        help="Output format (default: text)",
     )
 
     return parser
@@ -468,6 +498,32 @@ def main(argv: list[str] | None = None) -> int:
     elif args.command == "report":
         summary = run_full_audit(mock=mock)
         export_results(summary, args.format, args.output_dir)
+
+    elif args.command == "baseline":
+        summary = run_full_audit(mock=mock)
+        all_results = []
+        for result in [summary.iam, summary.s3, summary.sg, summary.cloudtrail]:
+            all_results.extend(result.findings)
+        path = save_baseline(all_results, args.file)
+        print(f"[+] Baseline saved: {path} ({len(all_results)} findings)")
+
+    elif args.command == "drift":
+        baseline_path = Path(args.baseline)
+        if not baseline_path.exists():
+            print(f"[!] Baseline file not found: {baseline_path}")
+            print("[*] Run 'cloud-audit baseline' first to create one.")
+            return 1
+        baseline_data = load_baseline(str(baseline_path))
+        summary = run_full_audit(mock=mock)
+        all_results = []
+        for result in [summary.iam, summary.s3, summary.sg, summary.cloudtrail]:
+            all_results.extend(result.findings)
+        report = detect_drift(baseline_data, all_results)
+        if args.format == "json":
+            import json
+            print(json.dumps(report.to_dict(), indent=2))
+        else:
+            print(format_drift_report(report))
 
     return 0
 
