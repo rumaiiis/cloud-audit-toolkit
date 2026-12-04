@@ -31,6 +31,8 @@ from cloud_audit.drift import (
     load_baseline,
     save_baseline,
 )
+from cloud_audit.executive_summary import generate_executive_html
+from cloud_audit.risk_scorer import format_risk_report, score_findings
 from cloud_audit.trending import (
     diff_runs,
     get_latest_two_runs,
@@ -52,6 +54,7 @@ def create_parser() -> argparse.ArgumentParser:
             "  cloud-audit audit --remediation            Generate fix scripts\n"
             "  cloud-audit diff                          Compare last two audit runs\n"
             "  cloud-audit trend                         Show severity trend history\n"
+            "  cloud-audit risk --exec-summary            Risk assessment + executive HTML\n"
             "  cloud-audit iam                           IAM checks only\n"
             "  cloud-audit sg                            Security group checks only\n"
         ),
@@ -161,6 +164,14 @@ def create_parser() -> argparse.ArgumentParser:
         type=str,
         default="baseline.json",
         help="Baseline output file (default: baseline.json)",
+    )
+
+    # risk -- risk scoring
+    risk_parser = subparsers.add_parser("risk", help="Run risk assessment with weighted scoring")
+    risk_parser.add_argument(
+        "--exec-summary",
+        action="store_true",
+        help="Also generate one-page executive HTML summary",
     )
 
     # drift -- compare current state against baseline
@@ -469,6 +480,10 @@ def main(argv: list[str] | None = None) -> int:
             scripts = generate_all_scripts(summary)
             print(f"[+] Remediation scripts ({len(scripts)} fixes): {rem_path}")
 
+        risk_report = score_findings(summary)
+        print(f"\n  Risk Grade: {risk_report.grade} ({risk_report.risk_level}) "
+              f"-- Score: {risk_report.total_risk_score:.1f}")
+
         if args.save_trend:
             run_id = save_audit_run(summary, args.db)
             print(f"[+] Saved to trending database (run #{run_id})")
@@ -506,6 +521,18 @@ def main(argv: list[str] | None = None) -> int:
             all_results.extend(result.findings)
         path = save_baseline(all_results, args.file)
         print(f"[+] Baseline saved: {path} ({len(all_results)} findings)")
+
+    elif args.command == "risk":
+        summary = run_full_audit(mock=mock)
+        risk_report = score_findings(summary)
+        print(format_risk_report(risk_report))
+        if args.exec_summary:
+            out = Path(args.output_dir) / "executive-summary.html"
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(
+                generate_executive_html(summary, risk_report), encoding="utf-8"
+            )
+            print(f"[+] Executive summary: {out}")
 
     elif args.command == "drift":
         baseline_path = Path(args.baseline)
