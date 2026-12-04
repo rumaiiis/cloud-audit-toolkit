@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/rumaiiis/cloud-audit-toolkit/actions/workflows/ci.yml/badge.svg)](https://github.com/rumaiiis/cloud-audit-toolkit/actions/workflows/ci.yml)
 
+![Python](https://img.shields.io/badge/python-3.9%2B-blue?style=flat-square) ![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
+
 Read-only AWS security audit with CIS Benchmark v1.5 mapping. Checks IAM, S3, security groups, and CloudTrail. Ships with mock mode so you can run it without touching a real account.
 
 ```bash
