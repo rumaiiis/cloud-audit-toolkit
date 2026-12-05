@@ -29,6 +29,12 @@ dependencies = []
 aws = ["boto3>=1.28.0"]
 dev = ["pytest>=7.4.0", "pytest-cov>=4.1.0"]
 
+[project.urls]
+Homepage = "https://github.com/rumaiiis/cloud-audit-toolkit"
+Repository = "https://github.com/rumaiiis/cloud-audit-toolkit"
+Documentation = "https://rumaiiis.github.io/cloud-audit-toolkit"
+Issues = "https://github.com/rumaiiis/cloud-audit-toolkit/issues"
+
 [project.scripts]
 cloud-audit = "cloud_audit.cli:main"
 
